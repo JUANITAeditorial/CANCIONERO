@@ -216,6 +216,18 @@ input,select,textarea{font:inherit;color:inherit}
 .f textarea{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13.5px;min-height:200px;resize:vertical;line-height:1.35}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:560px){.row2{grid-template-columns:1fr}.sheet{border-radius:18px 18px 0 0;max-height:96vh}.modal{align-items:flex-end;padding:0}.tools{justify-content:flex-start}}
+/* aviso de donación */
+#mDon{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,16,30,.6);backdrop-filter:blur(4px);padding:16px}
+#mDon.open{display:flex;animation:fade .25s}
+#mDon .sheet{width:min(440px,100%);text-align:center;padding:30px 26px 24px}
+#mDon .ic{width:66px;height:66px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#f6dc96,#c9962b);box-shadow:0 8px 22px rgba(201,150,43,.35)}
+#mDon h3{margin:0 0 10px;font-size:23px}
+#mDon p{margin:0 0 8px;color:var(--tx2);font-size:15.5px;line-height:1.5}
+#mDon p b{color:var(--tx)}
+#mDon .thx{color:var(--oro);font-weight:700;margin:12px 0 20px}
+#mDon .acts{display:flex;flex-direction:column;gap:10px}
+#mDon .btn{width:100%;font-size:15.5px;text-decoration:none}
+@media (max-width:560px){#mDon{align-items:flex-end;padding:0}#mDon .sheet{border-radius:22px 22px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 .hint{font-size:12px;color:var(--tx2);background:var(--bg);border-radius:10px;padding:9px 11px;margin:-4px 0 12px}
 .hint code{background:var(--card);padding:1px 5px;border-radius:5px;color:var(--ch)}
 .prev{border:1px dashed var(--line);border-radius:12px;padding:12px;max-height:220px;overflow:auto;font-size:15px;margin-bottom:12px}
@@ -522,6 +534,17 @@ miembros de una Iglesia"></textarea></label>
     <span class="f"><span>Vista previa</span></span>
     <div class="prev" id="sPrev"><div class="empty" style="padding:10px">Aquí verás cómo quedará…</div></div>
     <div class="actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn wa" id="sSend"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg> Enviar por WhatsApp</button></div>
+  </div>
+</div></div>
+
+<div id="mDon" role="dialog" aria-modal="true" aria-labelledby="donT"><div class="sheet">
+  <div class="ic">🙏</div>
+  <h3 class="jgg" id="donT">Un recordatorio</h3>
+  <p>Este cancionero es <b>de pago</b>. Si recibiste el enlace, es porque ya realizaste tu <b>donación</b>.</p>
+  <p class="thx">¡Gracias por tu honestidad!</p>
+  <div class="acts">
+    <button class="btn" id="donYa">✓ Ya realicé mi donación</button>
+    <a class="btn wa" id="donWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg> Realizar la donación</a>
   </div>
 </div></div>
 
@@ -1585,6 +1608,22 @@ window.addEventListener('keydown', e => {
   e.preventDefault(); e.stopPropagation();
 }, true);
 
+/* ---------------- aviso de donación ---------------- */
+const DON_KEY = 'clam_don_ok';
+function donSchedule(){
+  if (sessionStorage.getItem(DON_KEY)) return;
+  $('#donWa').href = `https://wa.me/${WA}?text=${encodeURIComponent('Hola 👋 Quiero realizar mi donación para el *Cancionero Católico JGG*. ¿Cómo puedo hacerlo?')}`;
+  $('#donYa').onclick = () => { sessionStorage.setItem(DON_KEY, '1'); $('#mDon').classList.remove('open'); };
+  $('#donWa').onclick = () => $('#mDon').classList.remove('open');
+  const show = () => {
+    if (sessionStorage.getItem(DON_KEY)) return;
+    // no interrumpir una proyección ni otra ventana abierta: reintenta en 20 s
+    if (PZ.mode || document.fullscreenElement || document.querySelector('.modal.open')) return setTimeout(show, 20000);
+    $('#mDon').classList.add('open'); $('#donYa').focus();
+  };
+  setTimeout(show, 60000);
+}
+
 /* ---------------- init ---------------- */
 (async function init(){
   const th = load('theme', matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
@@ -1601,6 +1640,7 @@ window.addEventListener('keydown', e => {
   if (P.get('presentar')) { presFromURL(P); return; }
   if (h==='admin') { location.href='admin.html'; return; }
   if (draft) setTimeout(()=>toast('Estás viendo tu borrador del administrador'), 600);
+  donSchedule();
   if (false) {}
   else if (h && ALL().some(s=>s.id===h)) openSong(h,false);
   else { renderWelcome(); $('#app').classList.add('reading'); }
