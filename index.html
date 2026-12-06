@@ -347,8 +347,32 @@ input,select,textarea{font:inherit;color:inherit}
 .pc-top .sp{flex:1}
 .pc-top button,.pc-bar button{padding:8px 13px;border-radius:10px;background:#1c2433;font-weight:700;color:#e9ecf2}
 .pc-top button.on{background:#c9962b;color:#111}
-.pc-main{display:grid;grid-template-columns:1.6fr 1fr 300px;gap:14px;padding:14px 16px;min-height:0}
-@media (max-width:1000px){.pc-main{grid-template-columns:1fr 1fr}.pc-list{grid-column:1/-1;max-height:30vh}}
+.pc-main{display:grid;grid-template-columns:1.55fr 1fr 260px;grid-template-rows:minmax(0,1fr);gap:14px;padding:14px 16px;min-height:0}
+@media (max-width:1000px){.pc-main{grid-template-columns:1.3fr 1fr;grid-template-rows:minmax(0,1fr) 24vh}.pc-mus{grid-column:1;grid-row:1}.pc-col{grid-column:2;grid-row:1/3;overflow:auto}.pc-list{grid-column:1;grid-row:2}}
+.pc-col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.pc-mus{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;background:#121824;border-radius:10px;outline:1px solid #2a3446;overflow:hidden}
+.pc-mh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #222b3a}
+.pc-mh h4{margin:0!important;flex:none}
+.pc-mh b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-mk{flex:none;background:#c9962b;color:#111;font-weight:800;border-radius:7px;padding:2px 8px;font-size:12.5px}
+.pc-mk:empty{display:none}
+.pc-mh .sp{flex:1}
+.pc-mh button{flex:none;width:32px;height:30px;border-radius:8px;background:#1c2433;color:#e9ecf2;font-weight:700;font-size:13px}
+.pc-mb{overflow:auto;padding:12px 14px 30vh;scroll-behavior:smooth}
+.pc-mw{columns:2 300px;column-gap:28px;font-size:20px}
+.pc-mw .ms{break-inside:avoid;display:inline-block;width:100%;vertical-align:top;margin:0 0 .7em;padding:.3em .55em .4em;border-radius:10px;border-left:4px solid transparent;opacity:.55;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+.pc-mw .ms:hover{opacity:.85}
+.pc-mw .ms.on{background:rgba(201,150,43,.14);border-left-color:#c9962b;opacity:1}
+.pc-mw.all .ms{opacity:1}
+.pc-mw .ml{white-space:pre;line-height:1.05;margin:.12em 0}
+.pc-mw .ms.on .ml.hl .t{color:#fff;font-weight:700}
+.pc-mw .ms.on.part .ml:not(.hl){opacity:.55}
+.pc-mw .sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
+.pc-mw .c{font-size:.78em;color:#ffd36b;font-weight:800;min-height:1.1em;line-height:1.1}
+.pc-mw .sg.only .c{margin-right:.55em}
+.pc-mw .t{white-space:pre}
+.pc-mn{padding:7px 12px;border-top:1px solid #222b3a;font-size:12.5px;color:#8a94a8}
+.pc-mn b{color:#e9ecf2}
 .pc-main h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a94a8}
 .pc-scr{aspect-ratio:16/9;position:relative;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/16px 16px;outline:1px solid #2a3446}
 .pc-cur .pc-scr{outline:3px solid #c9962b}
@@ -602,10 +626,9 @@ miembros de una Iglesia"></textarea></label>
       <div style="display:grid;gap:8px">
         <button class="btn" id="pzHere">▶ Presentar en esta pantalla</button>
         <button class="btn sec" id="pzWin">🖥 Proyectar en otra pantalla</button>
-        <button class="btn ghost" id="pzMus">🎸 Pantalla para músicos</button>
         <button class="btn ghost" id="pzLink">🔗 Copiar enlace para OBS</button>
       </div>
-      <div class="hint" style="margin:12px 0 0"><b>Avanzar:</b> flechas, Espacio, clic o el control de presentaciones. <b>B</b> pantalla negra · <b>C</b> acordes · <b>Esc</b> salir.<br><b>Otra pantalla:</b> abre una ventana para el proyector y aquí te queda el control con la diapositiva siguiente.<br><b>Músicos:</b> abre una ventana adicional con la canción completa y sus acordes, que marca la estrofa que se está proyectando. Llévala a otro monitor o TV.<br><b>OBS:</b> pega el enlace como fuente “Navegador”; con fondo transparente la letra queda sobre tu video.</div>
+      <div class="hint" style="margin:12px 0 0"><b>Avanzar:</b> flechas, Espacio, clic o el control de presentaciones. <b>B</b> pantalla negra · <b>C</b> acordes · <b>Esc</b> salir.<br><b>Otra pantalla:</b> abre una ventana para el proyector y aquí te queda el control: la canción completa con acordes para los músicos (marca la estrofa que se está proyectando), lo que está en pantalla y lo que sigue.<br><b>OBS:</b> pega el enlace como fuente “Navegador”; con fondo transparente la letra queda sobre tu video.</div>
     </div>
   </div></div>
 </div></div>
@@ -1310,7 +1333,6 @@ function pzPreview(){
   
   const st = $('#pzPrev .pz-stage'); pzRender(st, PZ.slides[PZ.pi], PZ.o, true);
   $('#pzPN').textContent = PZ.slides.length ? `${PZ.pi+1} / ${PZ.slides.length}` : 'Sin diapositivas';
-  musRender();
 }
 function pzSave(){ save('pres', PZ.o); }
 $('#mPres').addEventListener('click', e => {
@@ -1328,7 +1350,6 @@ $('#mPres').addEventListener('click', e => {
   if (t.id==='pzHere') return pzStart('aqui');
   if (t.id==='pzWin') return pzStart('ventana');
   if (t.id==='pzLink') return pzLink();
-  if (t.id==='pzMus') return musOpen();
 });
 $('#mPres').addEventListener('input', e => { if (e.target.id==='pzSize') { PZ.o.size = +e.target.value; e.target.nextElementSibling.textContent = Math.round(PZ.o.size*100)+'%'; pzSave(); pzPreview(); } });
 $('#mPres').addEventListener('change', e => {
@@ -1388,13 +1409,15 @@ function pzConsole(open){
   let c = $('#pzConsole');
   if (!c) {
     c = document.createElement('div'); c.id = 'pzConsole';
-    c.innerHTML = `<div class="pc-top"><b>🖥 Proyectando</b><span class="pc-name" style="color:#8a94a8"></span><span class="sp"></span><button data-pz="mus">🎸 Músicos</button><button data-pz="chords">Acordes</button><button data-pz="black">Pantalla negra (B)</button><button data-pz="exit">✕ Terminar</button></div>
-      <div class="pc-main"><div class="pc-cur"><h4>En pantalla</h4><div class="pc-scr"><div class="pz-stage" id="pcCur"></div></div></div><div><h4>Siguiente</h4><div class="pc-scr"><div class="pz-stage" id="pcNext"></div></div></div><div class="pc-list" id="pcList"></div></div>
+    c.innerHTML = `<div class="pc-top"><b>🖥 Proyectando</b><span class="pc-name" style="color:#8a94a8"></span><span class="sp"></span><button data-pz="chords">Acordes</button><button data-pz="black">Pantalla negra (B)</button><button data-pz="exit">✕ Terminar</button></div>
+      <div class="pc-main"><div class="pc-mus"><div class="pc-mh"><h4>🎸 Músicos · con acordes</h4><b id="pcMT"></b><span class="pc-mk" id="pcMK"></span><span class="sp"></span><button data-mz="-2" title="Letra más pequeña">A−</button><button data-mz="2" title="Letra más grande">A+</button></div><div class="pc-mb" id="pcMB"><div class="pc-mw" id="pcMW"></div></div><div class="pc-mn" id="pcMN"></div></div><div class="pc-col"><div class="pc-cur"><h4>En pantalla</h4><div class="pc-scr"><div class="pz-stage" id="pcCur"></div></div></div><div><h4>Siguiente</h4><div class="pc-scr"><div class="pz-stage" id="pcNext"></div></div></div></div><div class="pc-list" id="pcList"></div></div>
       <div><div class="pc-bar"><button data-pz="prev">◀ Anterior</button><span class="n" id="pcN"></span><button class="big" data-pz="next">Siguiente ▶</button></div><div class="pc-help">Flechas, Espacio o Re Pág / Av Pág para avanzar · B pantalla negra · C acordes · Esc terminar</div></div>`;
     document.body.appendChild(c);
+    c.addEventListener('click', e => { const m = e.target.closest('[data-mz]'); if (m) return musSize(+m.dataset.mz); const z = e.target.closest('#pcMW .ms'); if (z) { const sl = PZ.slides[PZ.i], si = sl && sl.s ? sl.si : -1; const j = PZ.slides.findIndex(x => x.kind==='text' && x.si===si && x.zi===+z.dataset.z); if (j>=0) { PZ.i = j; PZ.black = false; pzShow(true); } return; } });
     c.addEventListener('click', e => { const b = e.target.closest('[data-pz],[data-pzi]'); if (!b) return; if (b.dataset.pzi) { PZ.i = +b.dataset.pzi; PZ.black=false; return pzShow(); } pzCmd(b.dataset.pz); });
   }
   c.classList.toggle('open', open);
+  if (open) { $('#pcMW')._sig = null; musSize(0); }
 }
 function pzLabel(sl){ if (sl.kind==='title') return '♪ Título'; if (sl.kind==='blank') return '— Pantalla vacía —'; return pzCleanText(sl.lines.find(l=>pzCleanText(l))||'') || sl.lines.map(l=>plain(l.replace(/[\[\]]/g,' '))).join(' ').trim() || '(acordes)'; }
 function pzShow(keepList){
@@ -1426,7 +1449,6 @@ function pzCmd(c){
   else if (c==='prev') pzGo(-1);
   else if (c==='black') { PZ.black = !PZ.black; pzShow(true); }
   else if (c==='chords') { const cur = PZ.slides[PZ.i]; PZ.o.chords = !PZ.o.chords; PZ.slides = pzSlides(PZ.list, PZ.o); const j = cur && cur.s ? PZ.slides.findIndex(x=>x.si===cur.si) : 0; PZ.i = Math.max(0,j); pzShow(); }
-  else if (c==='mus') musOpen();
   else if (c==='exit') pzStop();
 }
 function pzKey(e){
@@ -1452,59 +1474,7 @@ function pzStop(){
   pzConsole(false);
   if (m && m!=='url') { $('#mPres').classList.add('open'); pzSave(); pzForm(); }
 }
-/* ---- pantalla para músicos: canción completa con acordes, sigue la proyección ---- */
-const MUS_CSS = `
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:#0d1118;color:#eef1f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
-.mh{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#151c28;border-bottom:1px solid #253044}
-.mh .ti{font-size:1.3em;font-weight:800;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mh .au{font-size:.6em;font-weight:500;color:#8f9ab0;margin-left:10px}
-.mh .tono{flex:none;background:#c9962b;color:#111;font-weight:800;border-radius:10px;padding:6px 12px;font-size:.9em}
-.mh .tono:empty{display:none}
-.mh .sp{flex:1}
-.mh .st{flex:none;font-size:.58em;color:#8f9ab0;text-align:right;line-height:1.35}
-.mh .blk{flex:none;background:#c0392b;color:#fff;font-weight:800;border-radius:8px;padding:5px 10px;font-size:.58em;display:none}
-body.black .mh .blk{display:block}
-.mh button{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#253044;color:#eef1f6;font:700 16px system-ui;cursor:pointer}
-.mb{overflow:auto;padding:18px 24px 40vh;scroll-behavior:smooth}
-.mw{max-width:1200px;margin:0 auto;columns:2 520px;column-gap:44px}
-.ms{break-inside:avoid;display:inline-block;width:100%;vertical-align:top;margin:0 0 .9em;padding:.35em .6em .45em;border-radius:12px;border-left:5px solid transparent;transition:background .25s,border-color .25s,opacity .25s;opacity:.6}
-.ms.on{background:rgba(201,150,43,.14);border-left-color:#c9962b;opacity:1}
-body.all .ms{opacity:1}
-.ml{white-space:pre;line-height:1.05;margin:.14em 0}
-.ms.on .ml.hl .t{color:#fff;font-weight:700}
-.ms.on.part .ml:not(.hl){opacity:.6}
-.sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
-.c{font-size:.78em;color:#ffd36b;font-weight:800;min-height:1.1em;line-height:1.1}
-.sg.only .c{margin-right:.55em}
-.t{white-space:pre}
-.mf{padding:10px 20px;background:#151c28;border-top:1px solid #253044;font-size:.66em;color:#8f9ab0;display:flex;gap:16px;align-items:center}
-.mf b{color:#eef1f6}
-.mf .sp{flex:1}
-.empty{text-align:center;color:#8f9ab0;margin-top:20vh;font-size:1.1em;column-span:all}
-`;
-function musOpen(){
-  if (PZ.mus && !PZ.mus.closed) { PZ.mus.focus(); return; }
-  if (!PZ.slides.length) PZ.slides = pzSlides(PZ.list, PZ.o);
-  const w = window.open('', 'clam_musicos', 'width=1100,height=760');
-  if (!w) return toast('Permite las ventanas emergentes para abrir la pantalla de músicos');
-  PZ.mus = w;
-  w.document.open();
-  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Músicos · Cancionero JGG</title><style>${MUS_CSS}</style></head><body>
-    <div class="mh"><div class="ti" id="mT"></div><span class="tono" id="mK"></span><span class="blk">Pantalla negra</span><span class="sp"></span><span class="st" id="mS"></span><button id="mM" title="Letra más pequeña">A−</button><button id="mP" title="Letra más grande">A+</button></div>
-    <div class="mb" id="mB"><div class="mw" id="mW"></div></div>
-    <div class="mf"><span id="mN"></span><span class="sp"></span><span>Doble clic: pantalla completa</span></div></body></html>`);
-  w.document.close();
-  const size = d => { const v = Math.max(14, Math.min(60, load('mus_size', 26) + d)); save('mus_size', v); w.document.body.style.fontSize = v + 'px'; };
-  size(0);
-  w.document.getElementById('mM').onclick = () => size(-2);
-  w.document.getElementById('mP').onclick = () => size(2);
-  w.addEventListener('keydown', pzKey);
-  w.document.addEventListener('dblclick', e => { if (e.target.closest('button')) return; const d = w.document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.(); });
-  w._song = null;
-  musRender();
-  toast('🎸 Pantalla para músicos abierta: llévala a otro monitor o TV');
-}
+/* ---- vista para músicos dentro de la consola: canción completa con acordes, sigue la proyección ---- */
 function musLine(line, st, flats){
   const segs = []; let chord = '';
   for (const p of line.split(/(\[[^\]]*\])/)) { if (!p) continue; if (p[0]==='[') { if (chord) segs.push([chord,'']); chord = p.slice(1,-1); } else { segs.push([chord,p]); chord=''; } }
@@ -1512,42 +1482,38 @@ function musLine(line, st, flats){
   const any = segs.some(x => x[0]);
   return segs.map(([c,t]) => `<span class="sg${t?'':' only'}">${any?`<span class="c">${c?esc(c==='//'?c:trChord(c, st, flats)):''}</span>`:''}<span class="t">${esc(t)}</span></span>`).join('');
 }
+function musSize(d){ const v = Math.max(12, Math.min(48, load('mus_size', 20) + d)); save('mus_size', v); const w = $('#pcMW'); if (w) w.style.fontSize = v + 'px'; }
 function musRender(){
-  const w = PZ.mus; if (!w || w.closed) return;
-  const d = w.document, $m = id => d.getElementById(id);
-  if (!$m('mW')) return;
-  const idx = PZ.mode ? PZ.i : PZ.pi, sl = PZ.slides[idx];
+  const W = $('#pcMW'); if (!W || PZ.mode!=='ventana') return;
+  const sl = PZ.slides[PZ.i];
   let si = sl && sl.s ? sl.si : -1;
-  if (si < 0) for (let k = idx; k >= 0; k--) if (PZ.slides[k] && PZ.slides[k].s) { si = PZ.slides[k].si; break; }
+  if (si < 0) for (let k = PZ.i; k >= 0; k--) if (PZ.slides[k] && PZ.slides[k].s) { si = PZ.slides[k].si; break; }
   const song = PZ.list[si];
-  d.body.classList.toggle('black', !!(PZ.mode && PZ.black));
-  if (!song) { $m('mT').textContent = 'Pantalla para músicos'; $m('mK').textContent = ''; $m('mS').textContent = ''; $m('mN').textContent = ''; $m('mW').innerHTML = '<div class="empty">Aquí aparecerá la canción con sus acordes</div>'; w._song = null; return; }
+  if (!song) { $('#pcMT').textContent = ''; $('#pcMK').textContent = ''; $('#pcMN').textContent = ''; W.innerHTML = ''; W._sig = null; return; }
   const st = song._pzst ?? (state.tr[song.id]||0), key = trKey(song.key, st), flats = useFlats(key);
   const sig = song.id + '|' + st + '|' + si;
-  if (w._song !== sig) {
-    w._song = sig;
-    $m('mT').innerHTML = esc(song.title) + (song.author && song.author!=='Por confirmar' ? `<span class="au">${esc(song.author)}</span>` : '');
-    $m('mK').textContent = key ? 'Tono ' + dispKey(key) : '';
-    $m('mW').innerHTML = song.body.split(/\n\s*\n/).map((z, zi) => {
+  if (W._sig !== sig) {
+    W._sig = sig;
+    $('#pcMT').textContent = song.title;
+    $('#pcMK').textContent = key ? 'Tono ' + dispKey(key) : '';
+    W.innerHTML = song.body.split(/\n\s*\n/).map((z, zi) => {
       const L = z.split('\n'); if (!L.some(l => l.trim())) return '';
       return `<div class="ms" data-z="${zi}">` + L.map((l, li) => l.trim() ? `<div class="ml" data-l="${li}">${musLine(l, st, flats)}</div>` : '').join('') + '</div>';
     }).join('');
-    $m('mB').scrollTop = 0;
+    $('#pcMB').scrollTop = 0;
   }
   const txt = sl && sl.kind==='text' && sl.si===si;
-  d.body.classList.toggle('all', !txt);
-  d.querySelectorAll('.ms').forEach(b => {
+  W.classList.toggle('all', !txt);
+  W.querySelectorAll('.ms').forEach(b => {
     const on = txt && +b.dataset.z===sl.zi, lines = b.querySelectorAll('.ml');
     let n = 0; lines.forEach(x => { const h = on && sl.li.includes(+x.dataset.l); x.classList.toggle('hl', h); if (h) n++; });
     b.classList.toggle('on', on); b.classList.toggle('part', on && n < lines.length);
   });
-  const cur = d.querySelector('.ms.on');
-  if (cur) { const B = $m('mB'), r = cur.getBoundingClientRect(), rb = B.getBoundingClientRect(); if (r.top < rb.top + 10 || r.bottom > rb.bottom - 10) B.scrollTop += r.top - rb.top - rb.height * 0.15; }
-  else if (sl && sl.kind==='title') $m('mB').scrollTop = 0;
-  const label = sl ? (sl.kind==='title' ? 'Título en pantalla' : sl.kind==='blank' ? 'Pantalla vacía' : '') : '';
-  $m('mS').innerHTML = `Canción ${si+1} de ${PZ.list.length}${label ? '<br>' + label : ''}${PZ.mode ? '' : '<br>Vista previa'}`;
+  const B = $('#pcMB'), cur = W.querySelector('.ms.on');
+  if (cur) { const r = cur.getBoundingClientRect(), rb = B.getBoundingClientRect(); if (r.top < rb.top + 8 || r.bottom > rb.bottom - 8) B.scrollTop += r.top - rb.top - rb.height * 0.12; }
+  else if (sl && sl.kind==='title') B.scrollTop = 0;
   const nx = PZ.list[si+1];
-  $m('mN').innerHTML = nx ? `Siguiente: <b>${esc(nx.title)}</b>${nx.key ? ' · Tono ' + esc(dispKey(trKey(nx.key, nx._pzst ?? (state.tr[nx.id]||0)))) : ''}` : 'Última canción de la lista';
+  $('#pcMN').innerHTML = nx ? `Siguiente canción: <b>${esc(nx.title)}</b>${nx.key ? ' · Tono ' + esc(dispKey(trKey(nx.key, nx._pzst ?? (state.tr[nx.id]||0)))) : ''}` : 'Última canción de la lista';
 }
 
 /* Enlace para OBS: la página se abre directo en modo presentación (fondo transparente) */
