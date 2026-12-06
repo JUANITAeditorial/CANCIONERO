@@ -1,0 +1,5 @@
+# Material del video promocional (no es parte de la app)
+Video promocional/
+node_modules/
+.claude/
+*.log

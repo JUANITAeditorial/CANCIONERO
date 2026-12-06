@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administrador · Cancionero Católico JGG</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b6fc4'/%3E%3Cstop offset='1' stop-color='%231d3a6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg transform='translate(6.5 7) scale(2.05)'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='18' r='3.4' fill='%23f0c15a'/%3E%3Ccircle cx='18' cy='16' r='3.4' fill='%23f0c15a'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d3a6e">
+<style>
+:root{--azul:#1d3a6e;--azul2:#2c5aa0;--cielo:#e8eef9;--oro:#c9962b;--bg:#f4f2ec;--card:#fff;--tx:#1f2430;--tx2:#5d6578;--line:#e3dfd4;--ch:#c0392b;--ok:#1e8e4e;--warn:#b7791f;--r:14px;--sh:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.jgg{font-family:"Berlin Sans FB Demi","Berlin Sans FB","Trebuchet MS",sans-serif;font-weight:700;color:var(--azul)}
+.jgg b{color:var(--oro)}
+.top{height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;margin:0}
+.top .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--azul);color:#fff;border-radius:6px;padding:3px 8px}
+.top .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:11px;font-weight:700;background:var(--azul);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:#fff;color:var(--ch);border:1px solid #f0c9c3}
+.btn.sm{padding:6px 11px;font-size:13px}
+.badge{min-width:22px;height:22px;border-radius:99px;background:var(--oro);color:#fff;font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
+.wrap{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 60px)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;height:auto}.side{max-height:45vh}}
+.side{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side .hd{padding:14px 14px 8px}
+.side input{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);outline:none}
+.side input:focus{border-color:var(--azul2)}
+.flt{display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px 10px;border-bottom:1px solid var(--line)}
+.chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--tx2);background:var(--card)}
+.chip.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.chip .n{opacity:.7;margin-left:3px}
+.list{flex:1;overflow:auto;padding:6px 8px 20px}
+.it{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+.it:hover{background:var(--cielo)}
+.it.on{background:var(--cielo);box-shadow:inset 3px 0 0 var(--azul2)}
+.it .m{flex:1;min-width:0}
+.it b{display:block;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--tx2);font-size:12px}
+.st{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:2px 6px;flex:none}
+.st.new{background:#e3f5ea;color:var(--ok)}
+.st.ed{background:#fdf1dc;color:var(--warn)}
+.st.rm{background:#fde5e1;color:var(--ch)}
+.it.hid b{text-decoration:line-through;opacity:.6}
+.main{overflow:auto;padding:22px 26px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;max-width:1300px}
+@media(max-width:1200px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
+.card h2{margin:0 0 4px;font-size:21px}
+.card .sub{color:var(--tx2);margin:0 0 14px;font-size:13px}
+.f{display:block;margin-bottom:12px}
+.f>span{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--azul2);background:#fff}
+.f textarea{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13.5px;line-height:1.38;min-height:380px;resize:vertical;white-space:pre;overflow-x:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--tx2);background:var(--bg);border-radius:10px;padding:9px 11px;margin:-4px 0 12px}
+.hint code{background:#fff;border-radius:5px;padding:1px 5px;color:var(--ch)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.acts .sp{flex:1}
+.prevbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.kb{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.kb button{padding:6px 11px;font-weight:800;color:var(--tx2)}
+.kb button:hover{background:var(--cielo)}
+.kb span{padding:0 8px;font-size:12px;color:var(--tx2)}
+.kb span b{color:var(--ch);font-size:14px}
+.prev h3{font-family:"Berlin Sans FB Demi","Berlin Sans FB","Trebuchet MS",sans-serif;margin:0 0 2px;font-size:20px}
+.prev .by{color:var(--tx2);font-size:13px;margin-bottom:14px}
+.lyrics{font-size:16px}
+.stanza{margin:0 0 1em}
+.ln{display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1.25;min-height:1.3em}
+.seg{display:inline-flex;flex-direction:column;white-space:pre}
+.seg .c{color:var(--ch);font-weight:700;font-size:.86em;height:1.3em;padding-right:.35em;font-family:ui-monospace,Consolas,monospace}
+.ln.nc .seg .c{display:none}
+.rep{font-weight:700;color:var(--azul2);font-size:.85em;text-transform:uppercase;letter-spacing:.05em}
+.empty{color:var(--tx2);text-align:center;padding:30px}
+.modal{position:fixed;inset:0;background:rgba(10,16,30,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.open{display:flex}
+.sheet{background:var(--card);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:22px 24px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.sheet h3{margin:0 0 6px;font-size:21px}
+.sheet p{color:var(--tx2);margin:0 0 14px}
+.sheet textarea{width:100%;min-height:220px;border-radius:10px;border:1.5px solid var(--line);padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--bg)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 16px}
+.sum div{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px;color:var(--azul)}
+.sum span{font-size:12px;color:var(--tx2)}
+.steps{margin:0 0 16px;padding-left:20px;color:var(--tx2)}
+.steps li{margin-bottom:5px}
+.steps b{color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--tx);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.origin{font-size:12px;color:var(--tx2);margin-left:6px}
+
+[hidden]{display:none!important}
+.sheet.wide{width:min(940px,100%);max-height:92vh;overflow:auto}
+.nov-grid{display:grid;grid-template-columns:270px 1fr;gap:18px;margin-top:10px}
+@media (max-width:760px){.nov-grid{grid-template-columns:1fr}}
+.nv{display:flex;align-items:center;gap:4px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid var(--line);margin-bottom:6px}
+.nv:hover{background:var(--cielo)}
+.nv.on{background:var(--cielo);border-color:var(--azul2)}
+.nv>div{flex:1;min-width:0}
+.nv b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv small{color:var(--tx2);font-size:12px}
+.nv button{width:26px;height:26px;border-radius:7px;color:var(--tx2)}
+.nv button:hover{background:#fff}
+#mNov .f textarea{min-height:90px;white-space:pre-wrap;font-family:inherit;font-size:14px}
+.nimg{display:flex;gap:8px;align-items:center}
+.nimg img{width:64px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="jgg">Cancionero Católico <b>JGG</b></h1><span class="tag">Administrador</span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="bNov">📣 Novedades</button>
+  <a class="btn ghost" href="index.html" target="_blank">👁 Ver cancionero</a>
+  <button class="btn ok" id="bPub">⬆ Publicar <span class="badge" id="nChg">0</span></button>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <div class="hd"><input id="q" type="search" placeholder="Buscar canción, autor o tema…"></div>
+    <div class="flt" id="flt"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main class="main">
+    <div class="grid">
+      <section class="card">
+        <h2 class="jgg" id="eTitle">Nueva canción</h2>
+        <p class="sub" id="eSub">Escribe la canción o pégala desde el mensaje de WhatsApp.</p>
+        <div class="acts" style="margin:-4px 0 14px">
+          <button class="btn ghost sm" id="bNew">＋ Nueva canción</button>
+          <button class="btn ghost sm" id="bWa">💬 Pegar desde WhatsApp</button>
+        </div>
+        <div class="row">
+          <label class="f"><span>Nombre de la canción *</span><input id="fTitle"></label>
+          <label class="f"><span>Autor / Artista *</span><input id="fAuthor" list="authors"><datalist id="authors"></datalist></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>Tema o momento de la Misa *</span><select id="fCat"></select></label>
+          <label class="f"><span>Enlace de YouTube (opcional)</span><input id="fLink" placeholder="https://…"></label>
+        </div>
+        <label class="f"><span>Letra con acordes *</span><textarea id="fBody" spellcheck="false" placeholder="C               Am
+Juntos como hermanos
+Dm                G
+miembros de una Iglesia"></textarea></label>
+        <div class="hint">Acordes en la línea de <b>arriba</b> de la letra (como en el cancionero) o entre corchetes: <code>[C]Juntos como [Am]hermanos</code>. Deja una línea vacía entre estrofas. Escribe <code>// CORO</code> para indicar que se repite el coro.</div>
+        <div class="acts">
+          <button class="btn" id="bSave">✓ Guardar</button>
+          <button class="btn danger" id="bDel" hidden></button>
+          <button class="btn ghost" id="bRestore" hidden>↺ Restaurar original</button>
+          <span class="sp"></span>
+          <small id="eState" style="color:var(--tx2)"></small>
+        </div>
+      </section>
+      <section class="card">
+        <div class="prevbar">
+          <b style="flex:1">Vista previa</b>
+          <div class="kb" title="Cambia el tono de la letra antes de guardar"><button id="tD">−</button><span>Tono <b id="kNow">—</b></span><button id="tU">+</button></div>
+        </div>
+        <div class="prev" id="prev"><div class="empty">Aquí verás cómo queda la canción.</div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="mWa"><div class="sheet">
+  <h3 class="jgg">Pegar desde WhatsApp</h3>
+  <p>Pega el mensaje completo que llegó con el botón “Sugerir una canción”. Los campos se llenan solos para que lo revises antes de guardar.</p>
+  <textarea id="waTxt" placeholder="🎵 SUGERENCIA PARA EL CANCIONERO JGG…"></textarea>
+  <div class="acts" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="waGo">Llenar formulario</button></div>
+</div></div>
+
+<div class="modal" id="mPub"><div class="sheet">
+  <h3 class="jgg">Publicar cambios</h3>
+  <p>Tus cambios están guardados como <b>borrador en este navegador</b>. Para que todos los vean en LAZOStv:</p>
+  <div class="sum" id="pSum"></div>
+  <ol class="steps">
+    <li>Descarga el archivo <b>canciones-extra.json</b>.</li>
+    <li>Súbelo a la carpeta del cancionero en LAZOStv (junto a <b>index.html</b>) reemplazando el anterior.</li>
+    <li>Listo: todos verán las canciones nuevas y las correcciones.</li>
+  </ol>
+  <div class="acts">
+    <button class="btn ok" id="pDl">⬇ Descargar canciones-extra.json</button>
+    <label class="btn ghost" style="cursor:pointer">📂 Cargar archivo<input type="file" id="pUp" accept=".json,application/json" hidden></label>
+  </div>
+  <div class="acts" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+    <button class="btn danger sm" id="pReset">Descartar borrador y volver a lo publicado</button>
+    <span class="sp"></span><button class="btn ghost" data-close>Cerrar</button>
+  </div>
+</div></div>
+<div class="modal" id="mNov"><div class="sheet wide">
+  <h3 class="jgg">Novedades de la pantalla de inicio</h3>
+  <p>Cada novedad es una diapositiva a pantalla completa en el inicio del cancionero, antes de las demás. Quedan en tu borrador y se publican con <b>⬆ Publicar</b>.</p>
+  <div class="nov-grid">
+    <div><div id="novList"></div><button class="btn ghost sm" id="novNew">＋ Nueva novedad</button></div>
+    <div>
+      <div class="row">
+        <label class="f"><span>Etiqueta</span><input id="nEt" placeholder="Novedad, Evento, Aviso…"></label>
+        <label class="f"><span>Mostrar hasta (opcional)</span><input id="nHa" type="date"></label>
+      </div>
+      <label class="f"><span>Título *</span><input id="nTi" placeholder="Ej: Retiro de **jóvenes** este sábado"></label>
+      <label class="f"><span>Texto</span><textarea id="nTx" placeholder="Cuéntalo en una o dos frases."></textarea></label>
+      <div class="hint">Escribe <code>**palabra**</code> para resaltarla en dorado.</div>
+      <div class="row">
+        <label class="f"><span>Fondo</span><select id="nBg"><option value="azul">Azul</option><option value="morado">Morado</option><option value="atardecer">Atardecer</option><option value="negro">Negro</option><option value="aurora">Aurora (animado)</option><option value="rayos">Rayos de luz (animado)</option><option value="particulas">Partículas (animado)</option><option value="bokeh">Bokeh (animado)</option><option value="ondas">Ondas (animado)</option></select></label>
+        <label class="f"><span>Imagen (opcional)</span><span class="nimg" style="display:flex"><img id="nImP" alt="" hidden><label class="btn ghost sm" style="cursor:pointer">📷 Elegir<input type="file" id="nImF" accept="image/*" hidden></label><button class="btn ghost sm" id="nImX" hidden>Quitar</button></span></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Texto del botón (opcional)</span><input id="nBo" placeholder="Ej: Ver la canción"></label>
+        <label class="f"><span>Al tocar el botón</span><select id="nAc">
+          <option value="ninguna">Sin botón</option><option value="song">Abrir una canción</option><option value="link">Abrir un enlace</option>
+          <option value="pres">Presentar canciones</option><option value="pdf">Descargar PDF</option><option value="offline">Descargar la app sin Internet</option>
+          <option value="suggest">Sugerir una canción</option><option value="favs">Ver favoritas</option><option value="random">Canción al azar</option></select></label>
+      </div>
+      <label class="f" id="nSongW" hidden><span>Canción</span><select id="nSong"></select></label>
+      <label class="f" id="nLinkW" hidden><span>Enlace</span><input id="nLink" placeholder="https://…"></label>
+      <label class="chk"><input type="checkbox" id="nAct" checked> Mostrar en el inicio</label>
+      <div class="acts">
+        <button class="btn" id="novSave">✓ Guardar novedad</button>
+        <button class="btn danger" id="novDel" hidden>Eliminar</button>
+        <span style="flex:1"></span>
+        <a class="btn ghost" href="index.html" target="_blank">👁 Ver el inicio</a>
+        <button class="btn ghost" data-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="canciones.js"></script>
+<script>
+const BASE = (window.CANCIONES||[]).map(s=>({...s}));
+const KEY = 'clam_admin_draft';
+const TEMAS = ['Espíritu Santo','Amor de Dios','Jesús','María','Renuncia y entrega','Varias','Alabanzas'];
+const MISA = ['Entrada','Piedad','Aclamación','Ofertorio','Santo','Cordero de Dios','Comunión'];
+const $ = s => document.querySelector(s);
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let draft = {added:[], edits:{}, removed:[]};
+let cur = null;           // id de la canción abierta (null = nueva)
+let flt = 'all';
+
+/* ---------- música ---------- */
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const IDX={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const FLATK=new Set(['F','Bb','Eb','Ab','Db','Gb','Dm','Gm','Cm','Fm','Bbm','Ebm']);
+const keyOf = b => { const m=b.match(/\[([A-G][#b]?)(m(?!aj))?/); return m? m[1]+(m[2]?'m':'') : ''; };
+function trKey(k,st){ if(!k) return ''; const m=k.match(/^([A-G][#b]?)(m?)$/); const i=(IDX[m[1]]+st+120)%12; const f=FL[i]+m[2]; return FLATK.has(f)?f:SH[i]+m[2]; }
+function transposeBody(cp, st){ const k=trKey(keyOf(cp),st), flats=FLATK.has(k); return cp.replace(/\[([^\]]+)\]/g,(m,c)=>'['+c.replace(/[A-G][#b]?/g,n=>IDX[n]==null?n:(flats?FL:SH)[(IDX[n]+st+120)%12])+']'); }
+
+/* ---------- formato: acordes arriba <-> [acordes] ---------- */
+const CHORD = /^\(?[A-G][#b]?(m|maj|min|dim|aug|sus|add|M|º|°)?\d*#?(sus\d*|add\d*|maj\d*|m\d*)?(\/[A-G][#b]?m?)?\)?$/;
+const isChordLine = l => { const t=l.trim().split(/\s+/).filter(Boolean); return t.length>0 && t.some(w=>/[A-G]/.test(w)) && t.every(w=>w.split('-').every(x=>CHORD.test(x)) || /^(\/\/|x\d|\|)$/.test(w)); };
+function toChordPro(txt){
+  if (/\[[A-G]/.test(txt)) return txt.replace(/\r/g,'').trim();
+  const L=txt.replace(/\r/g,'').replace(/\t/g,'    ').split('\n'), out=[];
+  for (let i=0;i<L.length;i++){
+    const l=L[i];
+    if (l.trim() && isChordLine(l)) {
+      const ch=[]; l.replace(/\S+/g,(m,idx)=>ch.push([idx,m]));
+      const nx=L[i+1];
+      if (nx!==undefined && nx.trim() && !isChordLine(nx)) { let s=nx.padEnd(Math.max(nx.length, ch[ch.length-1][0]),' '); for (const [idx,c] of ch.reverse()) s=s.slice(0,idx)+'['+c+']'+s.slice(idx); out.push(s.replace(/\s+$/,'')); i++; }
+      else out.push(ch.map(c=>'['+c[1]+']').join(' '));
+    } else out.push(l.replace(/\s+$/,''));
+  }
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function fromChordPro(cp){
+  return cp.split('\n').map(line => {
+    if (!/\[/.test(line)) return line;
+    let lyr='', chords='';
+    line.split(/(\[[^\]]*\])/).forEach(p => {
+      if (!p) return;
+      if (p[0]==='[') { const c=p.slice(1,-1); let pos=lyr.length; if (chords.length && pos<=chords.length) pos=chords.length+1; chords=chords.padEnd(pos,' ')+c; }
+      else lyr+=p;
+    });
+    if (!lyr.trim()) return chords;
+    if (chords.length>lyr.length) lyr=lyr.padEnd(chords.length,' ');
+    return chords.replace(/\s+$/,'')+'\n'+lyr.replace(/\s+$/,'');
+  }).join('\n');
+}
+function render(cp){
+  return cp.split(/\n\s*\n/).map(stz=>'<div class="stanza">'+stz.split('\n').map(line=>{
+    const t=line.trim();
+    if (/^(\/\/\s*)?(coro|estribillo|bis)\b/i.test(t) && !/\[/.test(t)) return `<div class="ln rep">${esc(t.replace(/^\/\/\s*/,'↻ '))}</div>`;
+    const segs=[]; let ch='';
+    line.split(/(\[[^\]]*\])/).forEach(p=>{ if(!p) return; if(p[0]==='['){ if(ch) segs.push([ch,'']); ch=p.slice(1,-1);} else { segs.push([ch,p]); ch=''; } });
+    if (ch) segs.push([ch,'']);
+    return `<div class="ln${segs.some(s=>s[0])?'':' nc'}">`+segs.map(([c,x])=>`<span class="seg"><span class="c">${esc(c)||'&nbsp;'}</span><span>${esc(x)}</span></span>`).join('')+'</div>';
+  }).join('')+'</div>').join('');
+}
+
+/* ---------- borrador ---------- */
+function saveDraft(){ localStorage.setItem(KEY, JSON.stringify(draft)); updCount(); }
+function songs(){
+  const out = BASE.map(s => { const e=draft.edits[s.id]; return {...s, ...(e||{}), _st: draft.removed.includes(s.id)?'rm':(e?'ed':'')}; });
+  draft.added.forEach(s => out.push({...s, _st:'new'}));
+  return out;
+}
+const byId = id => songs().find(s=>s.id===id);
+function changes(){ return {n: draft.added.length, e: Object.keys(draft.edits).length, r: draft.removed.length}; }
+function updCount(){ const c=changes(); $('#nChg').textContent = c.n+c.e+c.r+(draft._nov?1:0); }
+
+/* ---------- lista ---------- */
+function renderFilters(){
+  const all=songs(), c={all:all.length, new:all.filter(s=>s._st==='new').length, ed:all.filter(s=>s._st==='ed').length, rm:all.filter(s=>s._st==='rm').length, pc:all.filter(s=>s.author==='Por confirmar').length};
+  const F=[['all','Todas'],['new','Nuevas'],['ed','Editadas'],['rm','Ocultas'],['pc','Autor por confirmar']];
+  $('#flt').innerHTML = F.map(([k,l])=>`<button class="chip ${flt===k?'on':''}" data-f="${k}">${l}<span class="n">${c[k]}</span></button>`).join('');
+}
+function renderList(){
+  const q=norm($('#q').value.trim());
+  let L=songs();
+  if (flt==='pc') L=L.filter(s=>s.author==='Por confirmar'); else if (flt!=='all') L=L.filter(s=>s._st===flt);
+  if (q) L=L.filter(s=>norm(s.title+' '+s.author+' '+s.cat).includes(q));
+  $('#list').innerHTML = L.length ? L.map(s=>`<div class="it ${s.id===cur?'on':''} ${s._st==='rm'?'hid':''}" data-id="${s.id}"><div class="m"><b>${esc(s.title)}</b><small>${esc(s.author||'')} · ${esc(s.cat)}</small></div>${s._st?`<span class="st ${s._st}">${{new:'Nueva',ed:'Editada',rm:'Oculta'}[s._st]}</span>`:''}</div>`).join('') : '<div class="empty">Sin resultados</div>';
+  renderFilters();
+}
+
+/* ---------- editor ---------- */
+function fillCats(){ $('#fCat').innerHTML = `<optgroup label="Temas">${TEMAS.map(c=>`<option>${c}</option>`).join('')}</optgroup><optgroup label="Santa Misa">${MISA.map(c=>`<option>${c}</option>`).join('')}</optgroup>`; }
+function fillAuthors(){ $('#authors').innerHTML = [...new Set(songs().map(s=>s.author).filter(a=>a&&a!=='Por confirmar'))].sort().map(a=>`<option value="${esc(a)}">`).join(''); }
+function openSong(id){
+  cur=id; const s=id?byId(id):null;
+  $('#fTitle').value=s?s.title:''; $('#fAuthor').value=s?(s.author==='Por confirmar'?'':s.author):''; $('#fCat').value=s?s.cat:'María'; $('#fLink').value=s?.link||'';
+  $('#fBody').value=s?fromChordPro(s.body):'';
+  $('#eTitle').textContent = s ? s.title : 'Nueva canción';
+  $('#eSub').innerHTML = s ? (s._st==='new'?'Canción agregada por el administrador.':`Canción del cancionero original${s.b==='misa'?' (Misa)':''}, Nº ${s.b==='misa'?'M'+(s.page||''):s.n}.`)+(s._st==='ed'?' <b style="color:var(--warn)">Tiene cambios sin publicar o publicados.</b>':'') : 'Escribe la canción o pégala desde el mensaje de WhatsApp.';
+  const del=$('#bDel'); del.hidden=!s; if (s) del.textContent = s._st==='new' ? '🗑 Eliminar' : (s._st==='rm' ? '👁 Mostrar de nuevo' : '🙈 Ocultar del cancionero');
+  $('#bRestore').hidden = !(s && s._st==='ed');
+  $('#bSave').textContent = s ? '✓ Guardar cambios' : '＋ Agregar al cancionero';
+  $('#eState').textContent=''; upd(); renderList();
+  if (window.innerWidth<900) $('.main').scrollIntoView({behavior:'smooth'});
+}
+function upd(){
+  const cp=toChordPro($('#fBody').value), k=keyOf(cp);
+  $('#kNow').textContent = k||'—';
+  $('#prev').innerHTML = cp ? `<h3>${esc($('#fTitle').value||'Sin título')}</h3><div class="by">${esc($('#fAuthor').value||'Autor')} · ${esc($('#fCat').value)}</div><div class="lyrics">${render(cp)}</div>` : '<div class="empty">Aquí verás cómo queda la canción.</div>';
+}
+['fTitle','fAuthor','fCat','fBody'].forEach(i=>$('#'+i).addEventListener('input',()=>{ upd(); $('#eState').textContent='Cambios sin guardar'; }));
+function tr(st){ const cp=toChordPro($('#fBody').value); if(!cp) return; $('#fBody').value=fromChordPro(transposeBody(cp,st)); upd(); $('#eState').textContent='Cambios sin guardar'; }
+$('#tU').onclick=()=>tr(1); $('#tD').onclick=()=>tr(-1);
+
+function save(){
+  const title=$('#fTitle').value.trim(), author=$('#fAuthor').value.trim()||'Por confirmar', cat=$('#fCat').value, link=$('#fLink').value.trim(), body=toChordPro($('#fBody').value);
+  if (!title || !body) { toast('Falta el nombre o la letra'); return; }
+  const b = MISA.includes(cat) ? 'misa' : 'clam';
+  if (!cur) {
+    const s={id:'n'+Date.now().toString(36), b, cat, title, author, body}; if(link) s.link=link;
+    draft.added.push(s); cur=s.id; toast('＋ Canción agregada al borrador');
+  } else if (cur.startsWith('n')) {
+    const s=draft.added.find(x=>x.id===cur); Object.assign(s,{b,cat,title,author,body}); if(link) s.link=link; else delete s.link; toast('✓ Cambios guardados');
+  } else {
+    const o=BASE.find(x=>x.id===cur), e={};
+    if (title!==o.title) e.title=title; if (author!==o.author) e.author=author; if (cat!==o.cat) { e.cat=cat; e.b=b; } if (body!==o.body) e.body=body; if (link!==(o.link||'')) e.link=link;
+    if (Object.keys(e).length) draft.edits[cur]=e; else delete draft.edits[cur];
+    toast('✓ Cambios guardados');
+  }
+  saveDraft(); fillAuthors(); openSong(cur);
+}
+$('#bSave').onclick=save;
+$('#bNew').onclick=()=>openSong(null);
+$('#bDel').onclick=()=>{
+  const s=byId(cur); if(!s) return;
+  if (s._st==='new') { if(!confirm(`¿Eliminar “${s.title}” del borrador?`)) return; draft.added=draft.added.filter(x=>x.id!==cur); saveDraft(); openSong(null); toast('Canción eliminada'); return; }
+  if (s._st==='rm') draft.removed=draft.removed.filter(x=>x!==cur); else draft.removed.push(cur);
+  saveDraft(); openSong(cur); toast(s._st==='rm'?'Visible de nuevo':'Oculta: no aparecerá en el cancionero');
+};
+$('#bRestore').onclick=()=>{ if(!confirm('¿Deshacer todos los cambios de esta canción?')) return; delete draft.edits[cur]; saveDraft(); openSong(cur); toast('↺ Restaurada al original'); };
+
+/* ---------- WhatsApp ---------- */
+$('#bWa').onclick=()=>{ $('#waTxt').value=''; $('#mWa').classList.add('open'); setTimeout(()=>$('#waTxt').focus(),50); };
+$('#waGo').onclick=()=>{
+  const t=$('#waTxt').value, g=k=>((t.match(new RegExp('\\*'+k+':\\*\\s*(.+)'))||[])[1]||'').trim();
+  const body=(t.split(/\*Letra y acordes:\*\s*\n/)[1]||'').replace(/\n*_\(Pendiente de aprobación\)_\s*$/,'').trim();
+  if (!g('Canción') || !body) { toast('No reconozco el mensaje'); return; }
+  openSong(null);
+  $('#fTitle').value=g('Canción'); $('#fAuthor').value=g('Autor'); $('#fLink').value=g('Enlace');
+  const c=g('Categoría'); if ([...TEMAS,...MISA].includes(c)) $('#fCat').value=c;
+  $('#fBody').value=fromChordPro(body); upd(); $('#mWa').classList.remove('open');
+  $('#eState').textContent = 'Revisa y toca “Agregar al cancionero”'+(g('Enviada por')?' · enviada por '+g('Enviada por'):'');
+};
+
+
+/* ---------- novedades (diapositivas de la pantalla de inicio) ---------- */
+let novCur = null, novImg = '';
+const novs = () => (draft.novedades ||= []);
+function novRender(){
+  $('#novList').innerHTML = novs().map((n,i) => `<div class="nv ${n.id===novCur?'on':''}" data-nv="${n.id}"><div><b>${esc(n.titulo.replace(/\*/g,''))}</b><small>${esc(n.etiqueta||'Novedad')}${n.activa===false?' · oculta':''}${n.hasta?' · hasta '+n.hasta:''}</small></div><button data-nup="${i}" title="Subir">↑</button><button data-ndn="${i}" title="Bajar">↓</button></div>`).join('') || '<div class="hint" style="margin:0 0 10px">Aún no hay novedades. Crea la primera.</div>';
+}
+function novAcc(){ const a = $('#nAc').value; $('#nSongW').hidden = a!=='song'; $('#nLinkW').hidden = a!=='link'; }
+function novImgShow(){ $('#nImP').hidden = !novImg; $('#nImX').hidden = !novImg; if (novImg) $('#nImP').src = novImg; }
+function novOpen(id){
+  novCur = id; const n = novs().find(x => x.id===id) || {};
+  $('#nEt').value = n.etiqueta||''; $('#nHa').value = n.hasta||''; $('#nTi').value = n.titulo||''; $('#nTx').value = n.texto||'';
+  $('#nBg').value = n.fondo||'azul'; $('#nBo').value = n.boton||''; $('#nAc').value = n.accion||'ninguna';
+  $('#nSong').innerHTML = songs().filter(s=>s._st!=='rm').map(s => `<option value="${s.id}">${esc(s.title)} · ${esc(s.author||'')}</option>`).join('');
+  if (n.accion==='song') $('#nSong').value = n.valor; else $('#nLink').value = n.accion==='link' ? (n.valor||'') : '';
+  $('#nAct').checked = n.activa!==false; novImg = n.imagen||''; novImgShow();
+  $('#novDel').hidden = !id; novAcc(); novRender();
+}
+function novSave(){
+  const titulo = $('#nTi').value.trim(); if (!titulo) { toast('Escribe el título de la novedad'); return; }
+  const accion = $('#nAc').value, valor = accion==='song' ? $('#nSong').value : accion==='link' ? $('#nLink').value.trim() : '';
+  if (accion==='link' && !/^https?:\/\//i.test(valor)) { toast('El enlace debe empezar por https://'); return; }
+  const o = {id: novCur || 'v'+Date.now().toString(36), etiqueta:$('#nEt').value.trim(), titulo, texto:$('#nTx').value.trim(), fondo:$('#nBg').value,
+    hasta:$('#nHa').value, imagen:novImg, boton: accion==='ninguna' ? '' : ($('#nBo').value.trim() || 'Ver más'), accion, valor, activa:$('#nAct').checked};
+  Object.keys(o).forEach(k => { if (o[k]==='' ) delete o[k]; });
+  const L = novs(), i = L.findIndex(x => x.id===o.id);
+  if (i>=0) L[i] = o; else L.unshift(o);
+  draft._nov = true; saveDraft(); novOpen(o.id); toast('✓ Novedad guardada en el borrador');
+}
+$('#bNov').onclick = () => { $('#mNov').classList.add('open'); novOpen(novs()[0]?.id || null); };
+$('#novNew').onclick = () => novOpen(null);
+$('#novSave').onclick = novSave;
+$('#novDel').onclick = () => { if (!confirm('¿Eliminar esta novedad?')) return; draft.novedades = novs().filter(x => x.id!==novCur); draft._nov = true; saveDraft(); novOpen(null); toast('Novedad eliminada'); };
+$('#nAc').onchange = novAcc;
+$('#nImX').onclick = () => { novImg = ''; novImgShow(); };
+$('#nImF').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 1400/Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    novImg = c.toDataURL('image/jpeg', .82); novImgShow(); URL.revokeObjectURL(img.src);
+  }; img.src = URL.createObjectURL(file); e.target.value = '';
+};
+$('#novList').addEventListener('click', e => {
+  const u = e.target.closest('[data-nup],[data-ndn]');
+  if (u) { e.stopPropagation(); const L = novs(), i = +(u.dataset.nup ?? u.dataset.ndn), j = u.dataset.nup!==undefined ? i-1 : i+1; if (j<0 || j>=L.length) return; [L[i], L[j]] = [L[j], L[i]]; draft._nov = true; saveDraft(); return novRender(); }
+  const it = e.target.closest('[data-nv]'); if (it) novOpen(it.dataset.nv);
+});
+
+/* ---------- publicar ---------- */
+$('#bPub').onclick=()=>{ const c=changes(); $('#pSum').innerHTML=`<div><b>${c.n}</b><span>nuevas</span></div><div><b>${c.e}</b><span>editadas</span></div><div><b>${c.r}</b><span>ocultas</span></div><div><b>${(draft.novedades||[]).length}</b><span>novedades</span></div>`; $('#mPub').classList.add('open'); };
+$('#pDl').onclick=()=>{ const blob=new Blob([JSON.stringify((({_nov,...d})=>({version:1, actualizado:new Date().toISOString(), ...d}))(draft),null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='canciones-extra.json'; a.click(); toast('Archivo descargado: súbelo a LAZOStv'); };
+$('#pUp').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const x=JSON.parse(t); draft={added:x.added||[],edits:x.edits||{},removed:x.removed||[],novedades:x.novedades||[],_nov:true}; saveDraft(); openSong(null); $('#mPub').classList.remove('open'); toast('Archivo cargado'); }catch{ toast('Ese archivo no es válido'); } }); };
+$('#pReset').onclick=async()=>{ if(!confirm('Se borrarán los cambios que no hayas publicado. ¿Continuar?')) return; localStorage.removeItem(KEY); await loadPublished(); openSong(null); $('#mPub').classList.remove('open'); toast('Borrador descartado'); };
+
+/* ---------- general ---------- */
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-close]'); if(c) c.closest('.modal').classList.remove('open'); const it=e.target.closest('.it'); if(it) openSong(it.dataset.id); const f=e.target.closest('[data-f]'); if(f){ flt=f.dataset.f; renderList(); } });
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+$('#q').addEventListener('input',renderList);
+window.addEventListener('beforeunload',e=>{ if($('#eState').textContent==='Cambios sin guardar'){ e.preventDefault(); e.returnValue=''; } });
+async function loadPublished(){
+  const x = await fetch('canciones-extra.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+  draft = {added:x?.added||[], edits:x?.edits||{}, removed:x?.removed||[], novedades:x?.novedades||[]}; updCount();
+}
+(async function init(){
+  fillCats();
+  const d = localStorage.getItem(KEY);
+  if (d) { try { draft = JSON.parse(d); } catch {} } else await loadPublished();
+  updCount(); fillAuthors(); openSong(null);
+})();
+</script>
+</body>
+</html>
