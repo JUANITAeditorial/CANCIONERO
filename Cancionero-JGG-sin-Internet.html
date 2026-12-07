@@ -295,6 +295,12 @@ input,select,textarea{font:inherit;color:inherit}
 .pp .ir.th{font-size:11pt;height:9mm;justify-content:center}
 .pp .ir.th .t{max-width:none}
 .pp .ir.th .d{flex:0 0 40mm}
+.pp .cat.sec{font-size:24pt;margin:4mm 0 9mm}
+.pp .ir.th.sec{font-size:12.5pt;height:11mm;color:#203864;margin-top:3mm;padding-top:2mm}
+.pp .ir.th.sub{font-size:9.5pt;height:7mm}
+.pp .ir.th.sub .t{padding-left:6mm}
+.pp .ir.th.sub .d{flex:0 0 34mm}
+#print.mk{display:block;position:absolute;left:-30000px;top:0}
 @media print{
   @page{size:467.76pt 615.24pt;margin:0}
   html,body{background:#fff!important;height:auto}
@@ -375,7 +381,11 @@ input,select,textarea{font:inherit;color:inherit}
 .pc-mn b{color:#e9ecf2}
 .pc-main h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a94a8}
 .pc-scr{aspect-ratio:16/9;position:relative;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/16px 16px;outline:1px solid #2a3446}
-.pc-cur .pc-scr{outline:3px solid #c9962b}
+.pc-cur .pc-scr{outline:3px solid #e0262b;animation:pcLive 1.6s ease-in-out infinite}
+.pc-cur h4{display:flex;align-items:center;gap:7px;color:#ff6b6b}
+.pc-rec{width:11px;height:11px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 0 rgba(255,45,45,.7);animation:pcRec 1.2s ease-in-out infinite}
+@keyframes pcRec{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,45,45,.7)}50%{opacity:.25;box-shadow:0 0 0 6px rgba(255,45,45,0)}}
+@keyframes pcLive{0%,100%{outline-color:#e0262b;box-shadow:0 0 14px rgba(224,38,43,.55)}50%{outline-color:rgba(224,38,43,.25);box-shadow:0 0 0 rgba(224,38,43,0)}}
 .pc-list{overflow:auto;min-height:0;background:#121824;border-radius:10px;padding:6px}
 .pc-song{font-size:11.5px;font-weight:800;color:#c9962b;padding:8px 8px 3px;text-transform:uppercase;letter-spacing:.04em}
 .pc-sl{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:7px;color:#cfd5e0;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -598,7 +608,7 @@ miembros de una Iglesia"></textarea></label>
       <label><input type="checkbox" id="pChords" checked><div><b>Con acordes</b><small>Para músicos</small></div></label>
       <label><input type="checkbox" id="pCover" checked><div><b>Portada e índice</b><small>Ideal para libro</small></div></label>
     </div>
-    <div class="hint">Tu PDF sale con el tono que le hayas puesto a cada canción. Al tocar “Descargar” elige <b>“Guardar como PDF”</b> como destino.</div>
+    <div class="hint">Tu PDF sale con el tono que le hayas puesto a cada canción. Se descarga listo, del tamaño del cancionero original, sin encabezados ni márgenes del navegador y con el índice enlazado a cada canción.</div>
     <div class="actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="pGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg> Descargar mi PDF</button></div>
   </div>
 </div></div>
@@ -1032,13 +1042,24 @@ function openPrint(def){
   $('#pWhat').innerHTML = opts.map(([k,l,d])=>`<label><input type="radio" name="pwhat" value="${k}" ${k===def?'checked':''}><div><b>${esc(l)}</b><small>${esc(d)}</small></div></label>`).join('');
   $('#mPrint').classList.add('open');
 }
-function doPrint(){
+let printing = false;
+async function doPrint(){
+  if (printing) return;
   const what = document.querySelector('[name=pwhat]:checked').value;
   const cols = +document.querySelector('[name=pcols]:checked').value;
   buildPrint(what, cols, $('#pChords').checked, $('#pCover').checked);
   $('#mPrint').classList.remove('open');
-  const old = document.title; document.title = (PTITLES()[what]||'Cancionero')+' - LAM';
-  setTimeout(()=>{ window.print(); document.title = old; }, 60);
+  const name = (PTITLES()[what]||'Cancionero')+' - LAM';
+  printing = true; toast('Creando tu PDF…');
+  try {
+    const blob = await makePDF(name, (i,n) => { const el=$('#toast'); el.textContent = `Creando tu PDF… ${Math.round(i/n*100)}%`; el.classList.add('show'); clearTimeout(el._t); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\/:*?"<>|]/g,'') + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast('✓ PDF descargado');
+  } catch (err) {
+    console.error(err); toast('No se pudo crear el PDF; se abrirá la impresión');
+    const old = document.title; document.title = name; setTimeout(()=>{ window.print(); document.title = old; }, 60);
+  } finally { printing = false; }
 }
 const PTITLES = () => ({cur:state.cur?.title, favs:'Mis canciones favoritas', filter: state.artist || (state.cat!=='all'?state.cat:'Selección de canciones'), misa:'Cantos para la Santa Misa', clam:'Cancionero', all:'Cancionero completo'});
 /* Diagramación propia por páginas (igual que el cancionero original):
@@ -1050,11 +1071,12 @@ function buildPrint(what, cols, withChords, coverOpt){
   const book = coverOpt && what!=='cur';
   let list = what==='cur' ? [state.cur] : what==='favs' ? ALL().filter(s=>state.favs.has(s.id)) : what==='filter' ? filtered() : what==='misa' ? SONGS.filter(s=>s.b==='misa') : what==='clam' ? ALL().filter(s=>s.b!=='misa') : ALL();
   if (what==='cur') cols = 1;
+  else list = [...list.filter(s=>s.b!=='misa'), ...list.filter(s=>s.b==='misa')]; // la Santa Misa va al final
   const PAGE_H = (217-13-17-2)*MM, PAGE_W = 147*MM, GAP = 6*MM, COL_W = cols===2 ? (PAGE_W-GAP)/2 : PAGE_W;
   // --- medir ---
   let pm = $('#pm'); if(!pm){ pm=document.createElement('div'); pm.id='pm'; pm.className='pp'; document.body.appendChild(pm); }
   const songHtml = s => { const st=state.tr[s.id]||0, key=trKey(s.key,st); const body = withChords ? s.body : plain(s.body); return {key, st, stanzas: body.split(/\n\s*\n/).filter(x=>x.trim()).map(z=>`<div class="lyrics ${withChords?'':'nochords'}">${renderBody(z, st, useFlats(key))}</div>`)}; };
-  const titleHtml = (s,key) => `<h3>${esc(s.title)}<span class="bk">📖</span>${withChords&&key&&(state.tr[s.id])?`<span class="tono">(Tono ${esc(dispKey(key))})</span>`:''}</h3>`;
+  const titleHtml = (s,key) => `<h3>${esc(s.title)}${book?'<span class="bk">📖</span>':''}${withChords&&key&&(state.tr[s.id])?`<span class="tono">(Tono ${esc(dispKey(key))})</span>`:''}</h3>`;
   pm.innerHTML = `<div style="width:${PAGE_W}px" id="pmW"></div><div style="width:${COL_W}px" id="pmC"></div>`;
   const W = $('#pmW'), C = $('#pmC');
   const items = list.map(s => { const h = songHtml(s); return {s, ...h, t: titleHtml(s,h.key)}; });
@@ -1080,6 +1102,7 @@ function buildPrint(what, cols, withChords, coverOpt){
   const groups = []; for (const it of items) { const c = catTitle(it.s); const g = groups[groups.length-1]; if (g && g.c===c) g.items.push(it); else groups.push({c, misa: it.s.b==='misa', items:[it]}); }
   const order = [];
   for (const g of groups) {
+    if (what!=='cur' && g.misa && !order.some(o=>o.sec)) order.push({cat:'Santa Misa', misa:true, sec:true});
     if (what!=='cur') order.push({cat:g.c, misa:g.misa});
     // reacomodo dentro del tema: si la siguiente canción no cabe, se adelanta otra que sí quepa (como un diagramador)
     order.push(...g.items.map(it=>({it})));
@@ -1087,10 +1110,11 @@ function buildPrint(what, cols, withChords, coverOpt){
   const queue = order.slice();
   while (queue.length) {
     let o = queue.shift();
+    if (o.sec) { if (pg.used>0) newPage(); pg.blocks.push({cat:o.cat, k:catFirst.length, sec:true}); pg.used += catH*1.7; catFirst.push([o.cat,pages.length-1,true,true]); continue; }
     if (o.cat) {
       const nextH = queue[0] && queue[0].it ? bandH(queue[0].it) : 0;
       if (pg.used>0 && (!o.misa || PAGE_H - pg.used < catH + Math.min(nextH, PAGE_H*0.3))) newPage();
-      pg.blocks.push({cat:o.cat, k:catFirst.length}); pg.used += catH; catFirst.push([o.cat,pages.length-1]); continue;
+      pg.blocks.push({cat:o.cat, k:catFirst.length}); pg.used += catH; catFirst.push([o.cat,pages.length-1,o.misa]); continue;
     }
     if (pg.used > 0 && bandH(o.it) > PAGE_H - pg.used + 2) {
       for (let j=0; j<queue.length && queue[j].it; j++) { if (bandH(queue[j].it) <= PAGE_H - pg.used + 2) { queue.unshift(o); o = queue.splice(j+1,1)[0]; break; } }
@@ -1123,14 +1147,14 @@ function buildPrint(what, cols, withChords, coverOpt){
     const pnum = i => i + offset + 1 - 2; // numeración como el original (portada y salmo no cuentan)
     for (let p=0;p<ixPages;p++){ const chunk = sorted.slice(p*perPage,(p+1)*perPage);
       front.push({ix: p===0?'Índice Alfabético':'', cols:[chunk.slice(0,perCol), chunk.slice(perCol)].map(cc=>cc.map(it=>[it.s.title, pnum(firstPage[it.s.id]), it.s.id]))}); }
-    front.push({ix:'Índice Temático', th: catFirst.map(([c,p],k)=>[c, pnum(p), k])});
+    front.push({ix:'Índice Temático', th: catFirst.map(([c,p,m,sc],k)=>[c, pnum(p), k, m, sc])});
     back.push({img:IMG.notas},{img:IMG.recursos},{img:IMG.oracion});
   }
   const all = [...front, ...pages, ...back];
   const numShift = book ? 2 : 0;
   // --- pintar ---
   const bandHtml = b => {
-    if (b.cat) return `<div class="cat" id="cat-${b.k}">${esc(b.cat)}</div>`;
+    if (b.cat) return `<div class="cat${b.sec?' sec':''}" id="cat-${b.k}">${esc(b.cat)}</div>`;
     const it = b.it, L = it.stanzas.slice(b.a, b.s).join(''), R = it.stanzas.slice(b.s, b.e).join('');
     return `<div class="band"${b.first?` id="s-${it.s.id}"`:''}>${b.first?(book?it.t.replace('<span class="bk">📖</span>','<a class="bk" href="#indice">📖</a>'):it.t):''}${cols===2?`<div class="cols"><div class="col">${L}</div><div class="col">${R}</div></div>`:`<div class="col">${L}${R}</div>`}</div>`;
   };
@@ -1139,7 +1163,7 @@ function buildPrint(what, cols, withChords, coverOpt){
     const phys = i+1, side = phys%2 ? 'odd' : 'even';
     if (p.img) return `<section class="pg img ${side}"><div class="in"><img src="${p.img}" alt=""></div></section>`;
     let inner;
-    if (p.th) inner = `<div class="ix"><h2>${p.ix}</h2>${p.th.map(([c,n,k])=>`<a class="ir th" href="#cat-${k}"><span class="t">${esc(c.toUpperCase())}</span><span class="d"></span><span>${n}</span></a>`).join('')}</div>`;
+    if (p.th) inner = `<div class="ix"><h2>${p.ix}</h2>${p.th.map(([c,n,k,m,sc])=>`<a class="ir th${sc?' sec':m?' sub':''}" href="#cat-${k}"><span class="t">${esc(c.toUpperCase())}</span><span class="d"></span><span>${n}</span></a>`).join('')}</div>`;
     else if (p.cols) inner = `<div class="ix">${p.ix?`<h2 id="indice">${p.ix}</h2>`:'<div style="height:8mm"></div>'}<div class="cols"><div class="col">${p.cols[0].map(ixRow).join('')}</div><div class="col">${p.cols[1].map(ixRow).join('')}</div></div></div>`;
     else inner = p.blocks.map(bandHtml).join('');
     const n = phys - numShift;
@@ -1148,6 +1172,200 @@ function buildPrint(what, cols, withChords, coverOpt){
   $('#print').className = 'pp';
   pm.innerHTML = '';
   return all.length;
+}
+
+
+/* ---------------- PDF directo ----------------
+   Convierte las páginas ya diagramadas (#print) en un PDF real del tamaño del cancionero original
+   (165 × 217 mm), sin pasar por el diálogo de impresión: sin encabezados ni pies del navegador,
+   a página completa y con los enlaces del índice. Texto en Helvetica (vectorial, se puede buscar);
+   títulos, emojis e imágenes se incrustan como imagen. */
+const PDF_W = 467.76, PDF_H = 615.24, PX = 0.75;
+const WIN_X = {0x20AC:0x80,0x201A:0x82,0x192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2C6:0x88,0x2030:0x89,0x160:0x8A,0x2039:0x8B,0x152:0x8C,0x17D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2DC:0x98,0x2122:0x99,0x161:0x9A,0x203A:0x9B,0x153:0x9C,0x17E:0x9E,0x178:0x9F};
+const winAnsi = ch => { const c = ch.codePointAt(0); if (c >= 0x20 && c < 0x7F) return c; if (c >= 0xA0 && c <= 0xFF) return c; return WIN_X[c] ?? -1; };
+const pdfBin = s => { const u = new Uint8Array(s.length); for (let i=0; i<s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+const pdfStr = s => '(' + [...s].map(ch => { const b = winAnsi(ch), c = String.fromCharCode(b < 0 ? 63 : b); return (c==='('||c===')'||c==='\\') ? '\\'+c : c; }).join('') + ')';
+const pdfNum = v => (Math.round(v*100)/100).toString();
+async function pdfDeflate(u8){
+  if (!window.CompressionStream) return null;
+  try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); } catch { return null; }
+}
+function jpegInfo(u8){
+  if (u8[0]!==0xFF || u8[1]!==0xD8) return null;
+  let i = 2;
+  while (i < u8.length - 9) {
+    if (u8[i] !== 0xFF) { i++; continue; }
+    const m = u8[i+1], len = (u8[i+2]<<8) | u8[i+3];
+    if (m>=0xC0 && m<=0xCF && m!==0xC4 && m!==0xC8 && m!==0xCC) return {h:(u8[i+5]<<8)|u8[i+6], w:(u8[i+7]<<8)|u8[i+8], n:u8[i+9]};
+    i += 2 + len;
+  }
+  return null;
+}
+function pdfRGB(c){ const m = String(c).match(/[\d.]+/g) || [0,0,0]; return m.slice(0,3).map(v => pdfNum(v/255)).join(' '); }
+class PdfDoc {
+  constructor(){ this.objs = []; }
+  reserve(){ this.objs.push(null); return this.objs.length; }
+  set(n, dict, stream){ this.objs[n-1] = {dict, stream}; return n; }
+  add(dict, stream){ this.objs.push({dict, stream}); return this.objs.length; }
+  blob(root, info){
+    const parts = []; let len = 0; const off = [];
+    const push = x => { const u = typeof x==='string' ? pdfBin(x) : x; parts.push(u); len += u.length; };
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    this.objs.forEach((o, i) => {
+      off.push(len);
+      if (o.stream) { push(`${i+1} 0 obj\n<<${o.dict}/Length ${o.stream.length}>>\nstream\n`); push(o.stream); push('\nendstream\nendobj\n'); }
+      else push(`${i+1} 0 obj\n${o.dict}\nendobj\n`);
+    });
+    const x = len;
+    push(`xref\n0 ${this.objs.length+1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join(''));
+    push(`trailer\n<</Size ${this.objs.length+1}/Root ${root} 0 R${info?`/Info ${info} 0 R`:''}>>\nstartxref\n${x}\n%%EOF`);
+    return new Blob(parts, {type:'application/pdf'});
+  }
+}
+async function makePDF(title, onProgress){
+  const root = $('#print');
+  root.classList.add('mk');
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const secs = [...root.querySelectorAll('section.pg')];
+    const doc = new PdfDoc();
+    const catalogN = doc.reserve(), pagesN = doc.reserve();
+    const FONTS = ['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique'].map(f => doc.add(`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`));
+    const fontRes = FONTS.map((n,i) => `/F${i} ${n} 0 R`).join('');
+    const pageNs = secs.map(() => doc.reserve());
+    const mctx = document.createElement('canvas').getContext('2d');
+    const baseCache = new Map(), jpgCache = new Map();
+    const baseRatio = st => {
+      const k = st.fontFamily + '|' + st.fontWeight + '|' + st.fontStyle;
+      if (baseCache.has(k)) return baseCache.get(k);
+      const d = document.createElement('div');
+      d.style.cssText = 'position:absolute;left:0;top:0;font-size:100px;line-height:normal;white-space:nowrap';
+      d.style.fontFamily = st.fontFamily; d.style.fontWeight = st.fontWeight; d.style.fontStyle = st.fontStyle;
+      d.innerHTML = '<span>Hg</span><i style="display:inline-block;width:1px;height:0;vertical-align:baseline"></i>';
+      root.appendChild(d);
+      const r = document.createRange(); r.selectNodeContents(d.firstChild.firstChild);
+      const rr = r.getBoundingClientRect(), b = d.lastChild.getBoundingClientRect().top;
+      const v = rr.height ? (b - rr.top) / rr.height : 0.8;
+      d.remove(); baseCache.set(k, v); return v;
+    };
+    const imgRGB = async (canvas) => {
+      const {width:w, height:h} = canvas, px = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const rgb = new Uint8Array(w*h*3), a = new Uint8Array(w*h);
+      for (let i=0, j=0, k=0; i<px.length; i+=4) { rgb[j++]=px[i]; rgb[j++]=px[i+1]; rgb[j++]=px[i+2]; a[k++]=px[i+3]; }
+      const [zr, za] = await Promise.all([pdfDeflate(rgb), pdfDeflate(a)]);
+      const sm = doc.add(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceGray/BitsPerComponent 8${za?'/Filter/FlateDecode':''}`, za || a);
+      return doc.add(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/SMask ${sm} 0 R${zr?'/Filter/FlateDecode':''}`, zr || rgb);
+    };
+    const jpegObj = async (src) => {
+      if (jpgCache.has(src)) return jpgCache.get(src);
+      const u8 = new Uint8Array(await fetch(src).then(r => r.arrayBuffer()));
+      const inf = jpegInfo(u8); let o;
+      if (inf && (inf.n===3 || inf.n===1)) o = {n: doc.add(`<</Type/XObject/Subtype/Image/Width ${inf.w}/Height ${inf.h}/ColorSpace/${inf.n===1?'DeviceGray':'DeviceRGB'}/BitsPerComponent 8/Filter/DCTDecode`, u8), w: inf.w, h: inf.h};
+      else {
+        const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
+        o = {n: await imgRGB(c), w: c.width, h: c.height};
+      }
+      jpgCache.set(src, o); return o;
+    };
+    for (let pi = 0; pi < secs.length; pi++) {
+      const sec = secs[pi], R = sec.getBoundingClientRect();
+      const X = x => pdfNum((x - R.left) * PX), Y = y => pdfNum(PDF_H - (y - R.top) * PX);
+      let cs = '', xo = '', xi = 0;
+      const annots = [];
+      // imágenes (portada, salmo, notas…): object-fit: cover
+      for (const im of sec.querySelectorAll('img')) {
+        const r = im.getBoundingClientRect(); if (!r.width) continue;
+        const o = await jpegObj(im.currentSrc || im.src);
+        const sc = Math.max(r.width / o.w, r.height / o.h), dw = o.w*sc, dh = o.h*sc;
+        const dx = r.left + (r.width - dw)/2, dy = r.top + (r.height - dh)/2;
+        xo += `/I${xi} ${o.n} 0 R`;
+        cs += `q ${X(r.left)} ${Y(r.bottom)} ${pdfNum(r.width*PX)} ${pdfNum(r.height*PX)} re W n ${pdfNum(dw*PX)} 0 0 ${pdfNum(dh*PX)} ${X(dx)} ${Y(dy+dh)} cm /I${xi++} Do Q\n`;
+      }
+      // líneas (puntos guía del índice)
+      for (const el of sec.querySelectorAll('*')) {
+        const st = getComputedStyle(el), bw = parseFloat(st.borderBottomWidth);
+        if (!(bw > 0) || st.borderBottomStyle==='none') continue;
+        const r = el.getBoundingClientRect(); if (!r.width) continue;
+        const yy = r.bottom - bw/2, dotted = st.borderBottomStyle==='dotted';
+        cs += `q ${pdfRGB(st.borderBottomColor)} RG ${pdfNum(bw*PX)} w ${dotted?`1 J [0 ${pdfNum(bw*2*PX)}] 0 d`:''} ${X(r.left + (dotted?bw/2:0))} ${Y(yy)} m ${X(r.right)} ${Y(yy)} l S Q\n`;
+      }
+      // texto
+      const ras = new Map(); let txt = '';
+      const tw = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+      const rg = document.createRange();
+      for (let n; (n = tw.nextNode());) {
+        const t = n.nodeValue; if (!t.trim()) continue;
+        const el = n.parentElement, st = getComputedStyle(el);
+        if (st.visibility==='hidden' || st.display==='none') continue;
+        const fs = parseFloat(st.fontSize), bold = parseInt(st.fontWeight) >= 600, ital = st.fontStyle!=='normal';
+        const caps = st.fontVariantCaps==='small-caps' || /small-caps/.test(st.fontVariant||'');
+        const up = st.textTransform==='uppercase', raster = /Berlin|Emoji/i.test(st.fontFamily);
+        const ratio = baseRatio(st);
+        let clip = null;
+        for (let a = el; a && a!==sec; a = a.parentElement) { if (a.classList.contains('in')) break; if (getComputedStyle(a).overflowX==='hidden') { clip = a.getBoundingClientRect(); break; } }
+        for (const m of t.matchAll(/\S+/g)) {
+          rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+          const r = rg.getClientRects()[0]; if (!r || !r.width) continue;
+          if (clip && r.left >= clip.right - 0.5) continue;
+          const w = up ? m[0].toUpperCase() : m[0], base = r.top + ratio * r.height;
+          if (raster || [...w].some(ch => winAnsi(ch) < 0)) { if (!ras.has(el)) ras.set(el, {st, words:[]}); ras.get(el).words.push({w, r, base}); continue; }
+          const groups = [];
+          if (caps) { for (const g of w.match(/[a-záéíóúüñ]+|[^a-záéíóúüñ]+/g)) { const low = /[a-záéíóúüñ]/.test(g[0]); groups.push({s: low ? g.toUpperCase() : g, size: low ? fs*0.7 : fs}); } }
+          else groups.push({s: w, size: fs});
+          let tot = 0;
+          for (const g of groups) { mctx.font = `${ital?'italic ':''}${bold?'bold ':''}${g.size}px Helvetica, Arial, "Liberation Sans", Arimo, sans-serif`; g.pw = mctx.measureText(g.s).width; tot += g.pw; }
+          const sc = tot ? Math.max(0.6, Math.min(1.4, r.width / tot)) : 1;
+          const f = (bold?1:0) + (ital?2:0);
+          const cut = clip && r.right > clip.right + 0.5;
+          if (cut) txt += `q ${X(clip.left)} ${Y(clip.bottom)} ${pdfNum(clip.width*PX)} ${pdfNum(clip.height*PX)} re W n\n`;
+          txt += `BT ${pdfRGB(st.color)} rg ${pdfNum(sc*100)} Tz`;
+          let x = r.left;
+          for (const g of groups) { txt += ` /F${f} ${pdfNum(g.size*PX)} Tf 1 0 0 1 ${X(x)} ${Y(base)} Tm ${pdfStr(g.s)} Tj`; x += g.pw * sc; }
+          txt += ' ET\n';
+          if (cut) txt += 'Q\n';
+        }
+      }
+      // títulos y emojis: se dibujan con la misma fuente en un lienzo y se incrustan como imagen
+      for (const [el, {st, words}] of ras) {
+        const S = 3, pad = 4;
+        const L = Math.min(...words.map(o => o.r.left)) - pad, T = Math.min(...words.map(o => o.r.top)) - pad;
+        const Rr = Math.max(...words.map(o => o.r.right)) + pad, B = Math.max(...words.map(o => o.r.bottom)) + pad;
+        const c = document.createElement('canvas'); c.width = Math.ceil((Rr-L)*S); c.height = Math.ceil((B-T)*S);
+        const ctx = c.getContext('2d'); ctx.scale(S, S);
+        ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        ctx.fillStyle = st.color; ctx.textBaseline = 'alphabetic';
+        const sh = (st.textShadow||'').match(/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/);
+        if (sh) { ctx.shadowColor = sh[1]; ctx.shadowOffsetX = +sh[2]*S; ctx.shadowOffsetY = +sh[3]*S; ctx.shadowBlur = +sh[4]*S; }
+        for (const o of words) ctx.fillText(o.w, o.r.left - L, o.base - T);
+        if (/underline/.test(st.textDecorationLine||'')) {
+          ctx.shadowColor = 'transparent'; ctx.fillStyle = st.textDecorationColor || st.color; const fs = parseFloat(st.fontSize);
+          for (const o of words) ctx.fillRect(o.r.left - L, o.base - T + fs*0.14, o.r.width, Math.max(0.8, fs*0.06));
+        }
+        const n = await imgRGB(c);
+        xo += `/I${xi} ${n} 0 R`;
+        cs += `q ${pdfNum((Rr-L)*PX)} 0 0 ${pdfNum((B-T)*PX)} ${X(L)} ${Y(B)} cm /I${xi++} Do Q\n`;
+      }
+      cs += txt;
+      // enlaces internos (índice → canción, 📖 → índice)
+      for (const a of sec.querySelectorAll('a[href^="#"]')) {
+        const id = a.getAttribute('href').slice(1); if (!id) continue;
+        const tg = root.querySelector('#' + CSS.escape(id)); if (!tg) continue;
+        const ts = tg.closest('section.pg'), ti = secs.indexOf(ts); if (ti < 0) continue;
+        const TR = ts.getBoundingClientRect(), ty = PDF_H - (tg.getBoundingClientRect().top - TR.top) * PX + 6;
+        for (const r of a.getClientRects()) { if (!r.width) continue;
+          annots.push(doc.add(`<</Type/Annot/Subtype/Link/Rect[${X(r.left)} ${Y(r.bottom)} ${X(r.right)} ${Y(r.top)}]/Border[0 0 0]/Dest[${pageNs[ti]} 0 R/XYZ 0 ${pdfNum(Math.min(PDF_H, ty))} null]>>`)); }
+      }
+      const raw = pdfBin(cs), z = await pdfDeflate(raw);
+      const cN = doc.add(z ? '/Filter/FlateDecode' : '', z || raw);
+      doc.set(pageNs[pi], `<</Type/Page/Parent ${pagesN} 0 R/MediaBox[0 0 ${PDF_W} ${PDF_H}]/Resources<</Font<<${fontRes}>>/XObject<<${xo}>>>>/Contents ${cN} 0 R${annots.length?`/Annots[${annots.map(a=>a+' 0 R').join(' ')}]`:''}>>`);
+      if (onProgress && (pi % 4 === 3 || pi === secs.length-1)) { onProgress(pi+1, secs.length); await new Promise(r => setTimeout(r, 0)); }
+    }
+    doc.set(pagesN, `<</Type/Pages/Kids[${pageNs.map(n=>n+' 0 R').join(' ')}]/Count ${pageNs.length}>>`);
+    doc.set(catalogN, `<</Type/Catalog/Pages ${pagesN} 0 R/PageLayout/SinglePage>>`);
+    const info = doc.add(`<</Title${pdfStr(title)}/Author(Cancionero Cat\\363lico JGG)/Creator(Cancionero JGG)>>`);
+    return doc.blob(catalogN, info);
+  } finally { root.classList.remove('mk'); }
 }
 
 
@@ -1410,7 +1628,7 @@ function pzConsole(open){
   if (!c) {
     c = document.createElement('div'); c.id = 'pzConsole';
     c.innerHTML = `<div class="pc-top"><b>🖥 Proyectando</b><span class="pc-name" style="color:#8a94a8"></span><span class="sp"></span><button data-pz="chords">Acordes</button><button data-pz="black">Pantalla negra (B)</button><button data-pz="exit">✕ Terminar</button></div>
-      <div class="pc-main"><div class="pc-mus"><div class="pc-mh"><h4>🎸 Músicos · con acordes</h4><b id="pcMT"></b><span class="pc-mk" id="pcMK"></span><span class="sp"></span><button data-mz="-2" title="Letra más pequeña">A−</button><button data-mz="2" title="Letra más grande">A+</button></div><div class="pc-mb" id="pcMB"><div class="pc-mw" id="pcMW"></div></div><div class="pc-mn" id="pcMN"></div></div><div class="pc-col"><div class="pc-cur"><h4>En pantalla</h4><div class="pc-scr"><div class="pz-stage" id="pcCur"></div></div></div><div><h4>Siguiente</h4><div class="pc-scr"><div class="pz-stage" id="pcNext"></div></div></div></div><div class="pc-list" id="pcList"></div></div>
+      <div class="pc-main"><div class="pc-mus"><div class="pc-mh"><h4>🎸 Músicos · con acordes</h4><b id="pcMT"></b><span class="pc-mk" id="pcMK"></span><span class="sp"></span><button data-mz="-2" title="Letra más pequeña">A−</button><button data-mz="2" title="Letra más grande">A+</button></div><div class="pc-mb" id="pcMB"><div class="pc-mw" id="pcMW"></div></div><div class="pc-mn" id="pcMN"></div></div><div class="pc-col"><div class="pc-cur"><h4><span class="pc-rec"></span>En pantalla</h4><div class="pc-scr"><div class="pz-stage" id="pcCur"></div></div></div><div><h4>Siguiente</h4><div class="pc-scr"><div class="pz-stage" id="pcNext"></div></div></div></div><div class="pc-list" id="pcList"></div></div>
       <div><div class="pc-bar"><button data-pz="prev">◀ Anterior</button><span class="n" id="pcN"></span><button class="big" data-pz="next">Siguiente ▶</button></div><div class="pc-help">Flechas, Espacio o Re Pág / Av Pág para avanzar · B pantalla negra · C acordes · Esc terminar</div></div>`;
     document.body.appendChild(c);
     c.addEventListener('click', e => { const m = e.target.closest('[data-mz]'); if (m) return musSize(+m.dataset.mz); const z = e.target.closest('#pcMW .ms'); if (z) { const sl = PZ.slides[PZ.i], si = sl && sl.s ? sl.si : -1; const j = PZ.slides.findIndex(x => x.kind==='text' && x.si===si && x.zi===+z.dataset.z); if (j>=0) { PZ.i = j; PZ.black = false; pzShow(true); } return; } });
