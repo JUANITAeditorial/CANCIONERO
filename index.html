@@ -20,7 +20,7 @@
   --ch:#ff8a73; --oro2:#3a3220; --azul:#8fb3ff; --azul2:#8fb3ff;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow-x:hidden;overflow-x:clip}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input,select,textarea{font:inherit;color:inherit}
@@ -31,7 +31,8 @@ input,select,textarea{font:inherit;color:inherit}
 .side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--card);min-height:0}
 .main{overflow:auto;min-height:0;position:relative}
 @media (max-width:860px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{min-width:0}
   .main{position:fixed;top:0;left:0;right:0;bottom:auto;height:100%;height:100dvh;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:20}
   .app.reading .main{transform:none}
   .back{display:inline-flex!important}
@@ -69,13 +70,16 @@ input,select,textarea{font:inherit;color:inherit}
 .search input{width:100%;padding:12px 40px 12px 42px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);outline:none;transition:border-color .15s,box-shadow .15s}
 .search input:focus{border-color:var(--azul2);box-shadow:0 0 0 4px rgba(44,90,160,.12)}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;color:var(--tx2)}
-.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--tx2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.search .qx{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;line-height:1;color:var(--tx2);background:transparent;border:0;cursor:pointer;opacity:.45;transition:opacity .15s,background .15s,color .15s}
+.search.has .qx{opacity:1;color:var(--tx);background:var(--line)}
+.search .qx:hover{background:var(--line);color:var(--tx)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 
 .tabs{display:flex;gap:4px;margin:0 16px 8px;background:var(--bg);padding:4px;border-radius:12px}
 .tabs button{flex:1;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--tx2)}
 .tabs button.on{background:var(--card);color:var(--azul);box-shadow:var(--sh)}
 
-.chips{display:flex;flex-direction:column;gap:7px;padding:2px 16px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;position:relative}
+.chips{display:flex;flex-direction:column;gap:7px;min-width:0;padding:2px 16px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;position:relative}
 .ftab{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--tx2);background:var(--card);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ftab:hover{border-color:var(--azul2);color:var(--azul)}
 .ftab.on{background:var(--azul);border-color:var(--azul);color:#fff}
@@ -94,6 +98,27 @@ input,select,textarea{font:inherit;color:inherit}
 .chip .n{opacity:.65;margin-left:3px;font-size:11px}
 
 .listwrap{flex:1;overflow:auto;min-height:0;padding:0 8px 90px}
+.grow{display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;min-width:0;max-width:100%;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.grow::-webkit-scrollbar{display:none}
+.gchip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap;cursor:pointer}
+.gchip .n{font-size:11px;color:var(--tx2);font-weight:700}
+.gchip.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.gchip.on .n{color:rgba(255,255,255,.75)}
+.gchip.new{border-style:dashed;color:var(--azul2)}
+.ghead{display:flex;align-items:center;gap:6px;padding:2px 12px 8px}
+.ghead b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer}
+.item .iout{border:0;background:none;color:var(--tx2);font-size:18px;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+.item .ifav[hidden]{display:none}
+.item .iout:hover{background:var(--line);color:#c0392b}
+#mGrp .glist{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+#mGrp .glist label{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600}
+#mGrp .glist label:has(input:checked){border-color:var(--azul2);background:var(--cielo)}
+#mGrp .glist input{width:20px;height:20px;accent-color:var(--azul2)}
+#mGrp .glist small{margin-left:auto;color:var(--tx2);font-weight:500}
+#mGrp .gnew{display:flex;gap:8px}
+#mGrp .gnew input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+#mGrp .gempty{color:var(--tx2);font-size:14px;margin:0 0 12px}
 .count{padding:4px 12px 6px;font-size:12px;color:var(--tx2);display:flex;justify-content:space-between;align-items:center}
 .count button{color:var(--azul2);font-weight:600;font-size:12px}
 .grp{position:sticky;top:0;background:var(--card);z-index:1;padding:10px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--oro);font-weight:700}
@@ -630,7 +655,7 @@ input,select,textarea{font:inherit;color:inherit}
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Busca por título, letra o artista…" autocomplete="off">
-      <kbd>/</kbd>
+      <button type="button" class="qx" id="qClear" title="Borrar la búsqueda" aria-label="Borrar la búsqueda">✕</button>
     </div>
     <div class="tabs" id="tabs">
       <button data-v="songs" class="on">Canciones</button>
@@ -644,6 +669,14 @@ input,select,textarea{font:inherit;color:inherit}
 </div>
 
 <button class="fab" id="btnSuggest"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg> Sugerir una canción</button>
+
+<div class="modal" id="mGrp"><div class="sheet" style="width:min(460px,100%)">
+  <header><div><h3 class="serif">Agregar a un grupo</h3><p id="gSong"></p></div><button class="icon-btn x" data-close>✕</button></header>
+  <div class="body">
+    <div class="glist" id="gList"></div>
+    <div class="gnew"><input id="gName" maxlength="40" placeholder="Nuevo grupo: ej. Santo Rosario" autocomplete="off"><button class="btn" id="gAdd">+ Crear</button></div>
+  </div>
+</div></div>
 
 <div class="modal" id="mSuggest"><div class="sheet">
   <header><div><h3 class="serif">Sugiere una canción</h3><p>Llena los datos y se enviará por WhatsApp. Una vez aprobada, quedará publicada en el cancionero.</p></div><button class="icon-btn x" data-close>✕</button></header>
@@ -791,7 +824,7 @@ const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(LS(k))) ?? d
 const save = (k,v) => localStorage.setItem(LS(k), JSON.stringify(v));
 const state = {
   view:'songs', q:'', book:'all', cat:'all', artist:null, cur:null, panel:null,
-  favs:new Set(load('favs',[])), tr:load('tr',{}), latin:load('latin',false), chords:load('chords',true),
+  favs:new Set(load('favs',[])), grupos:load('grupos',[]), grp:'', tr:load('tr',{}), latin:load('latin',false), chords:load('chords',true),
   fs:load('fs',17), cols:load('cols',2)
 };
 const approved = load('approved',[]);
@@ -860,7 +893,7 @@ function renderBody(body, st, flats, nav){
 function filtered(){
   const q = norm(state.q.trim());
   let list = ALL();
-  if (state.view==='favs') list = list.filter(s=>state.favs.has(s.id));
+  if (state.view==='favs') list = state.grp ? grpSongs(state.grp) : list.filter(s=>state.favs.has(s.id));
   if (state.book!=='all') list = list.filter(s=>s.b===state.book);
   if (state.cat!=='all') list = list.filter(s=>s.cat===state.cat);
   if (state.artist) list = list.filter(s=>s.author===state.artist);
@@ -898,12 +931,13 @@ function snippet(s){
 function renderChips(){
   const box = $('#chips');
   if (state.view==='artists') { box.innerHTML=''; return; }
-  const base = ALL().filter(s => state.view!=='favs' || state.favs.has(s.id));
+  const base = state.view==='favs' && state.grp ? grpSongs(state.grp) : ALL().filter(s => state.view!=='favs' || state.favs.has(s.id));
   // Dos pestañas compactas (Temas / Santa Misa) que despliegan sus opciones al hacer clic
   const inMisa = state.book==='misa', inTema = state.book==='clam';
   const lblT = inTema ? (state.cat!=='all' ? state.cat : 'Todo el cancionero') : 'Temas';
   const lblM = inMisa ? (state.cat!=='all' ? state.cat : 'Toda la Misa') : 'Santa Misa';
-  let html = `<div class="crow">
+  let html = state.view==='favs' ? grpChips() : '';
+  html += `<div class="crow">
     <button class="chip ${state.book==='all'?'on':''}" data-flt="all">Todas</button>
     <button class="ftab ${inTema?'on':''} ${state.panel==='temas'?'open':''}" data-panel="temas">♪ ${esc(lblT)} <span class="car">▾</span></button>
     <button class="ftab ${inMisa?'on':''} ${state.panel==='misa'?'open':''}" data-panel="misa">✝ ${esc(lblM)} <span class="car">▾</span></button>
@@ -923,10 +957,13 @@ function renderList(){
   const box = $('#list');
   if (state.view==='artists') return renderArtists();
   const list = filtered();
+  const gr = state.view==='favs' && state.grp ? grpGet(state.grp) : null;
+  const gh = gr ? `<div class="ghead"><b>📁 ${esc(gr.n)}</b><button id="grpPres" title="Presentar este grupo">▶ Presentar</button><button id="grpRen" title="Cambiar el nombre">✎</button><button id="grpDel" title="Eliminar el grupo">🗑</button></div>` : '';
+  if (gr && !list.length) { box.innerHTML = gh + `<div class="empty">Este grupo está vacío.<br>Abre una canción y toca <b>📁 Grupo</b> para agregarla aquí.</div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty">${state.view==='favs' && !state.favs.size ? '★ Marca canciones como favoritas para tenerlas aquí a la mano.' : 'No encontramos canciones con esa búsqueda.'}</div>`; return; }
-  let html = `<div class="count"><span>${list.length} canci${list.length===1?'ón':'ones'}</span>${state.view==='favs'?'<button id="btnPresFav">▶ Presentar favoritas</button>':'<button id="btnRandom">🎲 Una al azar</button>'}</div>`;
+  let html = gh + `<div class="count"><span>${list.length} canci${list.length===1?'ón':'ones'}</span>${gr?'':state.view==='favs'?'<button id="btnPresFav">▶ Presentar favoritas</button>':'<button id="btnRandom">🎲 Una al azar</button>'}</div>`;
   let last = null;
-  const grouped = !state.q.trim();
+  const grouped = !state.q.trim() && !gr;
   for (const s of list) {
     const g = grouped ? (s.b==='misa' ? 'Misa · '+s.cat : s.cat) : null;
     if (grouped && g!==last) { html += `<div class="grp">${esc(g)}</div>`; last = g; }
@@ -934,7 +971,7 @@ function renderList(){
       <div class="num">${numOf(s)}</div>
       <div class="meta"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.author||'')}</div>${snippet(s)}</div>
       <span class="k">${esc(dispKey(trKey(s.key, state.tr[s.id]||0)))}</span>
-      <button class="ifav ${state.favs.has(s.id)?'on':''}" data-fav="${s.id}" title="${state.favs.has(s.id)?'Quitar de favoritas':'Agregar a favoritas'}" aria-label="Favorita" aria-pressed="${state.favs.has(s.id)}">${state.favs.has(s.id)?'★':'☆'}</button></div>`;
+      ${gr?`<button class="iout" data-ungrp="${s.id}" title="Quitar de este grupo" aria-label="Quitar de este grupo">−</button>`:''}<button class="ifav ${state.favs.has(s.id)?'on':''}" ${gr?'hidden ':''}data-fav="${s.id}" title="${state.favs.has(s.id)?'Quitar de favoritas':'Agregar a favoritas'}" aria-label="Favorita" aria-pressed="${state.favs.has(s.id)}">${state.favs.has(s.id)?'★':'☆'}</button></div>`;
   }
   box.innerHTML = html + DEV_HTML('list-dev');
 }
@@ -980,6 +1017,7 @@ function renderSong(){
       <button class="tbtn" id="tPres" title="Proyectar esta canción">▶ Proyectar</button>
       <button class="tbtn" id="tTuner" title="Afinador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2v7.5a3.5 3.5 0 0 0 7 0V2"/><path d="M12 13v9"/><path d="M9.5 22h5"/></svg> Afinar</button>
       <button class="tbtn ${state.favs.has(s.id)?'on':''}" id="tFav" title="Favorita">${state.favs.has(s.id)?'★':'☆'}</button>
+      <button class="tbtn ${state.grupos.some(g=>g.ids.includes(s.id))?'on':''}" id="tGrp" title="Agregar a un grupo de favoritas">📁 Grupo</button>
       <button class="tbtn" id="tPrint" title="Descargar esta canción en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg> PDF</button>
       <button class="tbtn" id="tShare" title="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
     </div>
@@ -1357,6 +1395,73 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') tunStop(); else tunStart();
 });
 
+/* ---------- grupos de favoritas ---------- */
+const grpGet = id => state.grupos.find(g => g.id===id);
+const grpSongs = id => { const g = grpGet(id); if (!g) return []; const m = new Map(ALL().map(s=>[s.id,s])); return g.ids.map(i=>m.get(i)).filter(Boolean); };
+const grpSave = () => save('grupos', state.grupos);
+function grpChips(){
+  if (state.grp && !grpGet(state.grp)) state.grp = '';
+  return '<div class="grow">'
+    + `<button class="gchip ${state.grp?'':'on'}" data-grp="">★ Todas <span class="n">${state.favs.size}</span></button>`
+    + state.grupos.map(g => `<button class="gchip ${state.grp===g.id?'on':''}" data-grp="${g.id}">📁 ${esc(g.n)} <span class="n">${grpSongs(g.id).length}</span></button>`).join('')
+    + '<button class="gchip new" data-grpnew title="Crear un grupo de favoritas">+ Nuevo grupo</button></div>';
+}
+function grpNameOk(n, skip){
+  n = (n||'').replace(/\s+/g,' ').trim().slice(0,40);
+  if (!n) return null;
+  if (state.grupos.some(g => g.id!==skip && norm(g.n)===norm(n))) { toast('Ya tienes un grupo con ese nombre'); return null; }
+  return n;
+}
+function grpCreate(n, songId){
+  const g = {id:'g'+Date.now().toString(36), n, ids: songId ? [songId] : []};
+  state.grupos.push(g); grpSave();
+  if (songId) { state.favs.add(songId); save('favs',[...state.favs]); }
+  return g;
+}
+function grpNewPrompt(){
+  const n = grpNameOk(prompt('Nombre del nuevo grupo (ej. Santo Rosario, Grupo Viernes):'));
+  if (!n) return;
+  const g = grpCreate(n); state.grp = g.id; refresh();
+  toast('📁 Grupo creado: abre una canción y toca «📁 Grupo» para agregarla');
+}
+function grpRename(id){
+  const g = grpGet(id); if (!g) return;
+  const n = grpNameOk(prompt('Nuevo nombre del grupo:', g.n), id); if (!n) return;
+  g.n = n; grpSave(); refresh();
+}
+function grpDelete(id){
+  const g = grpGet(id); if (!g) return;
+  if (!confirm('¿Eliminar el grupo «'+g.n+'»? Las canciones seguirán en tus favoritas.')) return;
+  state.grupos = state.grupos.filter(x => x!==g); grpSave(); state.grp = ''; refresh();
+  toast('Grupo eliminado');
+}
+function grpToggle(id, songId, on, fromModal){
+  const g = grpGet(id); if (!g || !songId) return;
+  const has = g.ids.includes(songId);
+  if (on && !has) { g.ids.push(songId); state.favs.add(songId); save('favs',[...state.favs]); }
+  if (!on && has) g.ids = g.ids.filter(i => i!==songId);
+  grpSave();
+  const sc = $('#list').scrollTop; renderChips(); renderList(); $('#list').scrollTop = sc;
+  if (state.cur) renderSong();
+  if (fromModal) grpOpen(true);
+  toast(on ? '📁 Agregada a «'+g.n+'»' : 'Quitada de «'+g.n+'»');
+}
+function grpOpen(keep){
+  const s = state.cur; if (!s) return;
+  $('#gSong').textContent = s.title;
+  $('#gList').innerHTML = state.grupos.length
+    ? state.grupos.map(g => `<label data-gtog="${g.id}"><input type="checkbox" ${g.ids.includes(s.id)?'checked':''} tabindex="-1"><span>📁 ${esc(g.n)}</span><small>${grpSongs(g.id).length}</small></label>`).join('')
+    : '<p class="gempty">Aún no tienes grupos. Crea el primero, por ejemplo <b>Santo Rosario</b> o <b>Grupo Viernes</b>:</p>';
+  if (!keep) { $('#gName').value = ''; $('#mGrp').classList.add('open'); }
+}
+function grpCreateFromModal(){
+  const n = grpNameOk($('#gName').value); if (!n) { $('#gName').focus(); return; }
+  const g = grpCreate(n, state.cur && state.cur.id);
+  $('#gName').value = '';
+  grpOpen(true); renderChips(); renderList(); if (state.cur) renderSong();
+  toast('📁 Agregada a «'+g.n+'»');
+}
+
 function toggleFav(id){
   const on = !state.favs.has(id);
   on ? state.favs.add(id) : state.favs.delete(id); save('favs',[...state.favs]);
@@ -1374,6 +1479,9 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-id],.item,[data-go]'); if(!t) return;
   if (t.dataset.close!==undefined) return t.closest('.modal').classList.remove('open');
   if (t.dataset.fav) return toggleFav(t.dataset.fav);
+  if (t.dataset.grp!==undefined) { state.grp = t.dataset.grp; state.book='all'; state.cat='all'; state.panel=null; $('#list').scrollTop = 0; return refresh(); }
+  if (t.dataset.grpnew!==undefined) return grpNewPrompt();
+  if (t.dataset.ungrp) return grpToggle(state.grp, t.dataset.ungrp, false);
   if (t.dataset.sec) return goSec(t.dataset.sec);
   if (t.dataset.go) return goSec(t.dataset.go);
   if (t.dataset.peg!==undefined) return tuPeg(+t.dataset.peg);
@@ -1385,8 +1493,8 @@ document.addEventListener('click', e => {
   if (t.dataset.pick) { const [b,c] = t.dataset.pick.split('|'); state.book=b; state.cat=c; state.panel=null; return refresh(); }
   if (t.dataset.flt) { state.book='all'; state.cat='all'; state.panel=null; return refresh(); }
   if (t.dataset.artist!==undefined) { state.artist=null; return refresh(); }
-  if (t.dataset.art) { state.artist=t.dataset.art; state.view='songs'; state.q=''; $('#q').value=''; setTabs(); refresh(); $('#app').classList.remove('reading'); return; }
-  if (t.dataset.v) { state.view=t.dataset.v; setTabs(); return refresh(); }
+  if (t.dataset.art) { state.artist=t.dataset.art; state.view='songs'; state.q=''; $('#q').value=''; qMark(); setTabs(); refresh(); $('#app').classList.remove('reading'); return; }
+  if (t.dataset.v) { state.view=t.dataset.v; if (t.dataset.v!=='favs') state.grp=''; setTabs(); return refresh(); }
   const s = state.cur;
   switch(t.id){
     case 'tUp': case 'tDown': { const v=((state.tr[s.id]||0)+(t.id==='tUp'?1:-1)); state.tr[s.id]= ((v+17)%12)-5; if(!state.tr[s.id]) delete state.tr[s.id]; save('tr',state.tr); renderSong(); renderList(); break; }
@@ -1409,11 +1517,16 @@ document.addEventListener('click', e => {
     case 'tuA4p': tuA4(1); break;
     case 'btnRandom': { const l=filtered(); openSong(l[Math.floor(Math.random()*l.length)].id); break; }
     case 'btnTheme': { const d=document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=d; save('theme',d); break; }
-    case 'btnPrintAll': openPrint(state.view==='favs'?'favs':(state.q||state.cat!=='all'||state.book!=='all'||state.artist)?'filter':'all'); break;
+    case 'btnPrintAll': openPrint(state.view==='favs'?(state.grp?'g:'+state.grp:'favs'):(state.q||state.cat!=='all'||state.book!=='all'||state.artist)?'filter':'all'); break;
     case 'btnSuggest': openSuggest(); break;
     case 'btnHome': case 'btnHome2': showHome(); break;
-    case 'btnPres': openPres(state.view==='favs'&&state.favs.size?'favs':state.cur?'cur':state.favs.size?'favs':'filter'); break;
+    case 'btnPres': openPres(state.view==='favs'&&state.grp&&grpSongs(state.grp).length?'g:'+state.grp:state.view==='favs'&&state.favs.size?'favs':state.cur?'cur':state.favs.size?'favs':'filter'); break;
     case 'btnPresFav': openPres('favs'); break;
+    case 'tGrp': grpOpen(); break;
+    case 'gAdd': grpCreateFromModal(); break;
+    case 'grpPres': openPres('g:'+state.grp); break;
+    case 'grpRen': grpRename(state.grp); break;
+    case 'grpDel': grpDelete(state.grp); break;
     case 'tPres': openPres('cur'); break;
     case 'dlOffline': downloadOffline(); break;
     case 'sSend': sendSuggest(); break;
@@ -1424,7 +1537,11 @@ document.addEventListener('click', e => {
 });
 function setTabs(){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===state.view)); }
 function refresh(){ renderChips(); renderList(); }
-let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value; renderList(); }, 80); });
+let qt; $('#q').addEventListener('input', e => { qMark(); clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value; renderList(); }, 80); });
+function qMark(){ $('.search').classList.toggle('has', !!$('#q').value); }
+$('#qClear').addEventListener('click', e => { e.stopPropagation(); clearTimeout(qt); $('#q').value=''; state.q=''; qMark(); renderList(); $('#q').focus(); });
+$('#gName').addEventListener('keydown', e => { if (e.key==='Enter') { e.preventDefault(); grpCreateFromModal(); } });
+$('#gList').addEventListener('change', e => { const l = e.target.closest('[data-gtog]'); if (l) grpToggle(l.dataset.gtog, state.cur && state.cur.id, e.target.checked, true); });
 $('#q').addEventListener('keydown', e => { if(e.key==='Enter'){ const l=filtered(); if(l[0]) openSong(l[0].id); } });
 document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) { if(e.key==='Escape') e.target.blur(); return; }
@@ -1520,6 +1637,7 @@ function openPrint(def){
   const opts = [];
   if (state.cur) opts.push(['cur', 'Esta canción', state.cur.title]);
   if (state.favs.size) opts.push(['favs', 'Mis favoritas', state.favs.size+' canciones']);
+  state.grupos.forEach(g => { if (g.ids.length) opts.push(['g:'+g.id, '📁 '+g.n, grpSongs(g.id).length+' canciones']); });
   if (f.length && f.length!==ALL().length) opts.push(['filter', 'Lo filtrado', f.length+' canciones']);
   opts.push(['clam', 'Cancionero JGG', ALL().filter(s=>s.b!=='misa').length+' canciones']);
   opts.push(['misa', 'Para la Misa', SONGS.filter(s=>s.b==='misa').length+' canciones']);
@@ -1547,7 +1665,7 @@ async function doPrint(){
     const old = document.title; document.title = name; setTimeout(()=>{ window.print(); document.title = old; }, 60);
   } finally { printing = false; }
 }
-const PTITLES = () => ({cur:state.cur?.title, favs:'Mis canciones favoritas', filter: state.artist || (state.cat!=='all'?state.cat:'Selección de canciones'), misa:'Cantos para la Santa Misa', clam:'Cancionero', all:'Cancionero completo'});
+const PTITLES = () => ({...Object.fromEntries(state.grupos.map(g=>['g:'+g.id, g.n])), cur:state.cur?.title, favs:'Mis canciones favoritas', filter: state.artist || (state.cat!=='all'?state.cat:'Selección de canciones'), misa:'Cantos para la Santa Misa', clam:'Cancionero', all:'Cancionero completo'});
 /* Diagramación propia por páginas (igual que el cancionero original):
    cada canción es una franja con título a todo el ancho y sus estrofas repartidas en 2 columnas. */
 const CAT_TITLES = {'Espíritu Santo':'Espíritu Santo','Amor de Dios':'Amor de Dios','Jesús':'Canciones para Jesús','María':'Canciones para María','Renuncia y entrega':'Renuncia y Entrega','Varias':'Otras','Alabanzas':'Alabanzas'};
@@ -1555,7 +1673,7 @@ const catTitle = s => s.b==='misa' ? (s.cat==='Aclamación'?'Aclamación del Eva
 const MM = 96/25.4;
 function buildPrint(what, cols, withChords, coverOpt){
   const book = coverOpt && what!=='cur';
-  let list = what==='cur' ? [state.cur] : what==='favs' ? ALL().filter(s=>state.favs.has(s.id)) : what==='filter' ? filtered() : what==='misa' ? SONGS.filter(s=>s.b==='misa') : what==='clam' ? ALL().filter(s=>s.b!=='misa') : ALL();
+  let list = what==='cur' ? [state.cur] : what.startsWith('g:') ? grpSongs(what.slice(2)) : what==='favs' ? ALL().filter(s=>state.favs.has(s.id)) : what==='filter' ? filtered() : what==='misa' ? SONGS.filter(s=>s.b==='misa') : what==='clam' ? ALL().filter(s=>s.b!=='misa') : ALL();
   if (what==='cur') cols = 1;
   else list = [...list.filter(s=>s.b!=='misa'), ...list.filter(s=>s.b==='misa')]; // la Santa Misa va al final
   const PAGE_H = (217-13-17-2)*MM, PAGE_W = 147*MM, GAP = 6*MM, COL_W = cols===2 ? (PAGE_W-GAP)/2 : PAGE_W;
@@ -1938,6 +2056,7 @@ function pzBgLayer(k, mini){
 function pzSources(){
   const f = filtered(), out = [];
   if (state.favs.size) out.push(['favs','★ Favoritas', ALL().filter(s=>state.favs.has(s.id))]);
+  state.grupos.forEach(g => { const l = grpSongs(g.id); if (l.length) out.push(['g:'+g.id, '📁 '+g.n, l]); });
   if (state.cur) out.push(['cur','Esta canción', [state.cur]]);
   if (f.length && f.length!==ALL().length) out.push(['filter','Lo filtrado ('+f.length+')', f]);
   return out;
@@ -2343,7 +2462,7 @@ function hmMount(){
       if (b.dataset.hmi) return hmGo(+b.dataset.hmi);
       if (b.dataset.hm !== 'search') hmAct(b.dataset.hm);
     });
-    h.addEventListener('submit', e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); hideHome(); state.view='songs'; setTabs(); $('#q').value = q; state.q = q; refresh(); if (q) $('#q').focus(); });
+    h.addEventListener('submit', e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); hideHome(); state.view='songs'; setTabs(); $('#q').value = q; state.q = q; qMark(); refresh(); if (q) $('#q').focus(); });
     h.addEventListener('animationend', e => { if (e.animationName==='hmBar' && HM.open) hmGo(HM.i+1); });
     h.addEventListener('pointerover', e => { HM.hover = e.pointerType==='mouse' && !!e.target.closest('.hm-cta,.hm-search,.hm-cards,.hm-foot,.hm-top'); hmPause(); });
     h.addEventListener('pointerleave', () => { HM.hover = false; hmPause(); });
